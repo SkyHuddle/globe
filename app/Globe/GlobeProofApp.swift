@@ -38,7 +38,6 @@ private struct PrototypeTabs: View {
     @State private var director = ArrivalDirector()
     @State private var history = SampleHistory.shared
     @State private var saved: Trip?
-    @State private var firstCountry = false
     @Namespace private var transitions
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -156,7 +155,7 @@ private struct PrototypeTabs: View {
     }
 
     @discardableResult private func save(_ trip: Trip, _ date: Date) -> Bool {
-        firstCountry = !history.trips.contains { $0.id == trip.id }
+        let firstCountry = !history.trips.contains { $0.id == trip.id }
         if history.isPersonal {
             if history.record(trip, date: date) {
                 saved = history.visits.first { $0.visitID == trip.visitID }

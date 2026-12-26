@@ -135,8 +135,9 @@ private struct VisitPhotoSheet: View {
                         ProgressView("Preparing photo…")
                         Button("Cancel import") { selection = nil }
                     } else {
+                        let title = hasCopy ? "Replace photo" : "Choose photo"
                         PhotosPicker(selection: $selection, matching: .images) {
-                            Label(hasCopy ? "Replace photo" : "Choose photo", systemImage: "photo")
+                            Label(title, systemImage: "photo")
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.glassProminent)

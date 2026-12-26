@@ -43,7 +43,8 @@ for tab in "${tabs[@]}"; do
     pid=${result##*: }
     case "$tab" in
         map|night|timeline|recap) sleep 22 ;;
-        arrival) sleep 32 ;;
+        arrival) sleep 43 ;;
+        ticket) sleep 20 ;;
         *) sleep 12 ;;
     esac
     if [[ -n "$recorder" ]] && kill -0 "$recorder" 2>/dev/null; then

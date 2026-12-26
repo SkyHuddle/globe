@@ -204,11 +204,7 @@ final class SampleHistory {
               samples.allSatisfy({ !$0.cities.isEmpty && (1...12).contains($0.month) }) else {
             preconditionFailure("Missing or invalid offline catalogue")
         }
-        catalog = samples.map { country in
-            var country = country
-            country.cities += Self.options.filter { $0.0 == country.id }.map { $0.1 }
-            return country
-        }
+        catalog = Self.catalogue(from: samples)
         demo = samples
         demoPlaced = ["MX", "IS", "PT", "PE", "FR", "CR", "US", "MA", "CA", "GR",
                       "JP", "BR", "ES", "GB", "BS", "DE", "IT", "CO", "NL"]
@@ -307,6 +303,14 @@ final class SampleHistory {
                 demoWaiting.insert(trip.id, at: 0)
             }
             refresh()
+        }
+    }
+
+    static func catalogue(from samples: [Trip]) -> [Trip] {
+        samples.map { country in
+            var country = country
+            country.cities += options.filter { $0.0 == country.id }.map { $0.1 }
+            return country
         }
     }
 

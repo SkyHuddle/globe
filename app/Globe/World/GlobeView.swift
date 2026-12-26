@@ -61,7 +61,7 @@ struct GlobeView: View {
 
     private var empty: Bool { !stress && Trip.samples.isEmpty }
 
-    var body: some View {
+    private var surface: some View {
         GeometryReader { proxy in
             ZStack {
                 Color(hex: 0x070E1E).ignoresSafeArea()
@@ -85,6 +85,10 @@ struct GlobeView: View {
         .foregroundStyle(.white)
         .preferredColorScheme(.dark)
         .sensoryFeedback(.impact(weight: .light), trigger: arrived)
+    }
+
+    private var journalMap: some View {
+        surface
         .onChange(of: Trip.samples, initial: true) {
             index = OrbitIndex(trips: Trip.samples)
             if let focus, !index.places.contains(where: { $0.id == focus.visitID }) {
@@ -117,69 +121,75 @@ struct GlobeView: View {
                 }
             }
         }
-        .task(id: stress) {
-            guard scene == nil else { return }
-            guard MTLCreateSystemDefaultDevice() != nil else {
+        .task(id: stress) { await prepareGlobe() }
+    }
+
+    private func prepareGlobe() async {
+        guard scene == nil else { return }
+        guard MTLCreateSystemDefaultDevice() != nil else {
+            cancelArrival()
+            failure = "This device needs Metal to draw the globe."
+            return
+        }
+        do {
+            let result = GlobeScene()
+            try await result.load(stress: stress)
+            try Task.checkCancellation()
+            scene = result
+            #if targetEnvironment(simulator)
+            // Run the same camera and card transitions as a selection
+            // from Places, after the initial frame is ready for capture.
+            if UserDefaults.standard.bool(forKey: "previewOrbit"),
+               let trip = Trip.samples.first(where: { $0.id == "JP" }) {
+                try await Task.sleep(for: .seconds(4))
+                showTrip(trip, preserveZoom: false)
+                try await Task.sleep(for: .seconds(3))
+                reset()
+            }
+            #endif
+        } catch {
+            if !Task.isCancelled {
+                failure = error.localizedDescription
                 cancelArrival()
-                failure = "This device needs Metal to draw the globe."
-                return
-            }
-            do {
-                let result = GlobeScene()
-                try await result.load(stress: stress)
-                try Task.checkCancellation()
-                scene = result
-                #if targetEnvironment(simulator)
-                // Run the same camera and card transitions as a selection
-                // from Places, after the initial frame is ready for capture.
-                if UserDefaults.standard.bool(forKey: "previewOrbit"),
-                   let trip = Trip.samples.first(where: { $0.id == "JP" }) {
-                    try await Task.sleep(for: .seconds(4))
-                    showTrip(trip, preserveZoom: false)
-                    try await Task.sleep(for: .seconds(3))
-                    reset()
-                }
-                #endif
-            } catch {
-                if !Task.isCancelled {
-                    failure = error.localizedDescription
-                    cancelArrival()
-                }
             }
         }
-        .task(id: flight?.began) {
-            guard let flight else { return }
-            try? await Task.sleep(for: .seconds(flight.duration))
-            guard !Task.isCancelled, flight.began == self.flight?.began else { return }
-            self.flight = nil
-            if !flight.coast && focus != nil { finishApproach() }
-        }
-        .onChange(of: site, initial: true) { followSelection() }
-        .onChange(of: ready) { if ready { followSelection() } }
-        .onChange(of: reduceMotion) {
-            if reduceMotion {
-                if spinningSince != nil { stopMoving() }
+    }
+
+    var body: some View {
+        journalMap
+            .task(id: flight?.began) {
+                guard let flight else { return }
+                try? await Task.sleep(for: .seconds(flight.duration))
+                guard !Task.isCancelled, flight.began == self.flight?.began else { return }
+                self.flight = nil
+                if !flight.coast && focus != nil { finishApproach() }
+            }
+            .onChange(of: site, initial: true) { followSelection() }
+            .onChange(of: ready) { if ready { followSelection() } }
+            .onChange(of: reduceMotion) {
+                if reduceMotion {
+                    if spinningSince != nil { stopMoving() }
+                    flight = nil
+                    if approachID != nil { finishApproach() }
+                }
+            }
+            .onChange(of: dragging) {
+                if !dragging {
+                    startDrag = nil
+                    ignoreDrag = false
+                }
+            }
+            .onChange(of: magnifying) {
+                if !magnifying { startZoom = nil }
+            }
+            .onDisappear {
+                if director.phase == .approach || director.phase == .ink { cancelArrival() }
+                if flight?.coast == true || spinningSince != nil { stopMoving() }
                 flight = nil
-                if approachID != nil { finishApproach() }
-            }
-        }
-        .onChange(of: dragging) {
-            if !dragging {
                 startDrag = nil
+                startZoom = nil
                 ignoreDrag = false
             }
-        }
-        .onChange(of: magnifying) {
-            if !magnifying { startZoom = nil }
-        }
-        .onDisappear {
-            if director.phase == .approach || director.phase == .ink { cancelArrival() }
-            if flight?.coast == true || spinningSince != nil { stopMoving() }
-            flight = nil
-            startDrag = nil
-            startZoom = nil
-            ignoreDrag = false
-        }
     }
 
     private func followSelection() {
@@ -236,8 +246,8 @@ struct GlobeView: View {
                     .opacity(min(1, (1.45 - frame.zoom) / 0.4))
                     .allowsHitTesting(false)
                 }
-                WorldRenderer(scene: scene, size: size, pose: frame, ink: inks(at: timeline.date, zoom: frame.zoom)) {
-                    guard self.scene === scene, !ready else { return }
+                WorldRenderer(scene: scene, size: size, pose: frame, ink: inks(at: timeline.date, zoom: frame.zoom)) { [weak scene] in
+                    guard let scene, self.scene === scene, !ready else { return }
                     withAnimation(reduceMotion ? nil : .easeOut(duration: 0.20)) { ready = true }
                 }
                     .frame(width: size.width, height: size.height)
@@ -665,10 +675,9 @@ private struct WorldRenderer: View {
             // Wait for an actual frame before exposing the atmosphere and
             // buttons. Otherwise the halo can briefly look like a blue ball.
             let callback = onReady
-            scene.warmup = content.subscribe(to: SceneEvents.Update.self, on: nil) { [weak scene] _ in
-                guard let scene else { return }
+            scene.warmup = content.subscribe(to: SceneEvents.Update.self, on: nil) { [weak globe = scene] _ in
                 Task { @MainActor in
-                    guard scene.warmup != nil else { return }
+                    guard let scene = globe, scene.warmup != nil else { return }
                     scene.warmup?.cancel()
                     scene.warmup = nil
                     callback()

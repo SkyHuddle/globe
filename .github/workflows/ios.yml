@@ -29,11 +29,11 @@ jobs:
           persist-credentials: false
       - name: Validate offline samples and sticker assets
         run: python3 app/Tools/check_samples.py
-      - name: Test gesture math, route endpoints and sticker layout
+      - name: Test journal recovery, arrival, gesture math, route endpoints and sticker layout
         run: |
           xcrun swiftc -parse-as-library -swift-version 6 -default-isolation MainActor \
             -target arm64-apple-macos26.0 app/Tools/InteractionChecks.swift \
-            app/Globe/Trips.swift app/Globe/Memories/VisitPhotoStore.swift app/Globe/World/OrbitCamera.swift \
+            app/Globe/Trips.swift app/Globe/ArrivalDirector.swift app/Globe/Memories/VisitPhotoStore.swift app/Globe/World/OrbitCamera.swift \
             app/Globe/Memories/FlightPath.swift app/Globe/Sticker/PassportLayout.swift \
             -o "$RUNNER_TEMP/InteractionChecks"
           "$RUNNER_TEMP/InteractionChecks"

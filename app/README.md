@@ -1,15 +1,22 @@
 # GlobeProof · stage 1
 
-An iOS 26 travel prototype. The sample itinerary spans 20 countries, 23 US states and 165 cities. The six suggested additions and the state of the Australia sticker last until the app quits. Only the optional street map needs a connection.
+The iOS 26 prototype starts with an empty journal. The offline catalogue covers 171 cities in 20 illustrated countries. Each city can be recorded once. The sample has 165 cities across those countries and 23 US states. Its six extra suggestions and sticker changes last for the session. The app remembers which journal you were browsing.
 
-## Explore
+## Start in Tokyo
 
-- **Orbit** — Spin with a flick, pinch to separate city pins or tap a number to fly in. Tap a city and its card to replay a trip. Double-tap to reset. The waiting sticker takes you to Passport.
-- **Places** — Open a country or search for a city. Tap a city name to centre the globe or its airplane for Night Flight. The sort menu reverses the date order. Use **+** to add a sample city to an existing trip.
-- **Night Flight** — Open an airplane in Places or choose Night Flight from the Map menu. Swipe between trips, choose a year or play the year's visits in chronological order. Routes are illustrative. They start in New York, the first sample stop. New York itself gets one beacon.
-- **Passport** — Open and close the foil cover. Pull Australia off the paper and release over the page or tap the empty slot. The menu switches between the Metal shader and strip mesh. The other 19 stickers are individual illustrations in fixed positions.
+1. Tap **Add your first city** or **+**. Choose Tokyo and change the visit date on the paper ticket. Save it. The globe turns, colour spreads over Japan and the new sticker comes out of the map. **Open Passport** skips the sequence. Reduce Motion takes you straight to placement.
+2. Let the book open. Drag Japan from the liner onto the page, tap its outline or choose **Stick it for me**. The dated stamp and sticker count appear on placement. An interrupted arrival stays in the queue, marked by a pink dot on Passport. Later cities in Japan add pins without awarding another sticker.
+3. Rub the illustration to catch the light, or tap to revisit it. Use the ellipsis to compare matte, glossy, metallic and holographic finishes. Switch between Shader and Mesh, toggle sticker haptics or peel off the last sticker. The share button previews the printed page with dates and placed stickers. A separate action opens the system share sheet.
+4. In **Places**, expand Japan. Tap the city to see the map or the airplane for a memory. The city menu lets you choose a photo, view the memory or remove the city. Removing the last city in a country also removes the sticker. Use **Timeline** to replay a year or tap its heading to jump to the recap.
+5. Use Map’s ellipsis or the journal menu in Places to try **Explore sample trips**. Look for the Sample label. Return to **My journal** to see the original visits and placements. Spin, flick, pinch and tap a pin or group to explore. Double-tap to return to world scale facing the most recent personal visit.
 
-See the [design brief](../design-study/native/BRIEF.md) and the research for [Orbit](../design-study/native/ORBIT.md), [Places](../design-study/native/PLACES.md), [Passport](../design-study/native/VINYL.md) and [Night Flight](../design-study/native/FLIGHT.md).
+## What is stored
+
+The date is a calendar day, so crossing time zones leaves the stamp unchanged. A country’s earliest dated visit supplies the printed souvenir. Night Flight illustrates routes from the first saved stop in date order. It does not infer a ticket, distance travelled or an actual flight. In the sample, New York is the origin and each country has one month. In a personal journal, each city has its own day.
+
+Visits, placed stickers and the waiting queue live in an atomically replaced, protected JSON file in Application Support. The app has no account or sync service. A photo is optional. PhotosPicker supplies the selected file. The app stores one reduced JPEG per visit with a new attachment identifier, strips source metadata and requests backup exclusion for that folder. The printed page excludes photos. Removing a journal photo leaves the original in Photos. Removing the app can lose this local journal. Optional Paris streets and downloading an iCloud-only selection may require a connection.
+
+Read the [implementation prompt](../design-study/arrival/PROMPT.md), [Tokyo studies](../design-study/arrival/STUDIES.jpg), [identity review](../design-study/arrival/IDENTITY.md), [map](../design-study/arrival/ORBIT.md), [paper](../design-study/arrival/PASSPORT.md), [motion](../design-study/arrival/MOTION.md), [navigation](../design-study/arrival/NAVIGATION.md), [memories](../design-study/arrival/MEMORIES.md) and [device test plan](../design-study/arrival/ACCESS.md).
 
 ## Build and run
 
@@ -19,9 +26,9 @@ The [workflow](../.github/workflows/ios.yml) uses GitHub's standard [xcode-27 ru
 
 ## What the workflow checks
 
-- The fixture and asset checks cover all 20 sample countries. A separate Swift executable runs the actual city focus, globe projection, pinch, route and Passport layout code on the Mac before building both releases.
-- The Simulator smoke test launches each tab independently and checks the process after capturing it. It also captures the closed cover, the completed page and the Lisbon memory. Optional recordings show the same assisted placement and camera transitions as the app. Arguments for the preview actions only work on Simulator.
-- Screenshots and recordings require manual review. The runner cannot assess how a real iPhone feels in the hand.
+- Asset checks cover all 20 sample countries. A Swift executable runs the production journal file round trip, invalid date and unknown city checks, fresh photo identity, arrival cancellation, skip, Reduce Motion, globe projection, pinch, route endpoints and page layout.
+- The Simulator smoke test opens the sample map, Places, Passport and Lisbon replay. It also opens the ticket, timeline and recap. The Tokyo recording starts with a temporary empty journal, calls the regular save flow and supplies an assisted placement. Preview flags work on Simulator only. They do not exercise a real finger or Photos authorization.
+- The script checks that each launch stays alive. Review images and recordings visually. A separate [compatibility workflow](../.github/workflows/ios26.yml) uses Xcode 26.
 
 ## Try on a phone
 
@@ -39,5 +46,5 @@ Only the owner can approve the feel and appearance. Keep both peel methods avail
 
 - [Earth and boundary sources](Tools/geo/README.md) include NASA Blue Marble and Natural Earth. The region count includes territories and US subdivisions. It does not establish a country list.
 - [Vinyl artwork](../mockups/v9/source/stickers9/vinyl.py) uses the repository’s drawing code and [Archivo](https://github.com/google/fonts/tree/main/ofl/archivo) lettering. Only the rendered cutouts ship.
-- Orbit.jpg is the sample colouring of the same NASA and Natural Earth sources. Earth.jpg is the stress texture. Map colouring is illustrative, including whole countries when their cities are visited. The sample US count comes from city region codes.
+- OrbitLand.jpg and OrbitIDs.png are the neutral atlas and country lookup. Orbit.jpg is the sample colouring from the same NASA and Natural Earth sources. Earth.jpg is the stress texture. Map colouring is illustrative, including whole countries when their cities are visited. The sample US count comes from city region codes.
 - The [app icon](../mockups/v9/app-icon/icon-1024.png) comes from v9. The peel, mesh and haptics are implemented in [Sticker](Globe/Sticker/). No audio is bundled.

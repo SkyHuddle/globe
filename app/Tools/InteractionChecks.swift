@@ -3,11 +3,23 @@ import SwiftUI
 /// Check the production projection, animation and sticker layout types offscreen.
 @main
 struct InteractionChecks {
-    static func main() throws {
+    static func main() async throws {
         let data = try Data(contentsOf: URL(fileURLWithPath: "app/Globe/Resources/Trips.json"))
         let trips = try JSONDecoder().decode([Trip].self, from: data)
         try checkJournal(trips)
-        let cities = trips.flatMap(\.cities)
+        await checkArrival(trips.first { $0.id == "JP" }!)
+        let catalogue = SampleHistory.catalogue(from: trips)
+        let cities = catalogue.flatMap(\.cities)
+        precondition(cities.count == 171)
+        precondition(Set(OrbitInk.codes) == Set(catalogue.map(\.id)))
+        var full = Journal()
+        let today = VisitDay(.now)
+        for country in catalogue {
+            for city in country.cities {
+                precondition(full.add(country.focusing(city), day: today))
+            }
+        }
+        precondition(full.isValid && full.waiting.count == 20 && full.sequence(from: catalogue).count == 171)
         let origin = trips.last!.city
         precondition(origin.name == "New York")
         for trip in trips {
@@ -40,6 +52,40 @@ struct InteractionChecks {
             }
         }
         print("Passed city selection, orbit, flight, date line and passport checks across \(viewports.count) sizes")
+    }
+
+    private static func checkArrival(_ japan: Trip) async {
+        let director = ArrivalDirector()
+        var openings = 0
+        director.start(japan)
+        director.arrived()
+        director.choreograph(reduced: false) { openings += 1 }
+        let interrupted = director.journey
+        director.cancel()
+        await interrupted?.value
+        precondition(openings == 0 && director.phase == .idle && director.destination == nil)
+        director.start(japan)
+        director.arrived()
+        director.choreograph(reduced: false) { openings += 1 }
+        let skipped = director.journey
+        director.skipToBook()
+        await skipped?.value
+        precondition(openings == 0 && director.phase == .book && !director.inTransit)
+        director.start(japan)
+        director.arrived()
+        director.choreograph(reduced: true) { openings += 1 }
+        await director.journey?.value
+        precondition(openings == 1 && director.phase == .book && !director.inTransit)
+        director.start(japan)
+        director.arrived()
+        director.choreograph(reduced: false) {
+            precondition(director.inTransit && director.destination == japan)
+            openings += 1
+        }
+        await director.journey?.value
+        precondition(openings == 2 && director.phase == .book && !director.inTransit)
+        director.cancel()
+        print("Verified arrival, interruption, direct placement and Reduce Motion")
     }
 
     private static func checkJournal(_ trips: [Trip]) throws {

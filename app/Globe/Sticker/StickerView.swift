@@ -151,7 +151,7 @@ struct StickerView: View {
                         .allowsHitTesting(interactive)
                         .accessibilityHidden(true)
                 }
-            } else {
+            } else if !director.inTransit {
                 Color.clear
                     .frame(width: layout.page.width, height: layout.page.height)
                     .contentShape(Rectangle())

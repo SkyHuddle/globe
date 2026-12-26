@@ -4,14 +4,15 @@ The plan, research and designs for an iPhone travel app: add the places you have
 
 "Globe" is a working name for this repository. The app's name is not decided.
 
-**Status:** [Stage 1 prototype](app/README.md). Explore Orbit, Places, Night Flight and a peelable Australia sticker in the sample passport. Real iPhone testing and owner approval are pending. See [open questions](OPEN_QUESTIONS.md).
+**[Stage 1 prototype](app/README.md)** · Save a dated city, see the country fill on Orbit and place its illustrated sticker into a personal passport. Explore the sample journal separately. Real iPhone testing and owner approval are pending. See [open questions](OPEN_QUESTIONS.md).
 
 ## Start here
 
 | File | What it is |
 |---|---|
 | [`GAME_PLAN.md`](GAME_PLAN.md) | How we build it: the stack, the rules for the code, the build order and what is still undecided |
-| [Native design prompt](design-study/native/BRIEF.md) | Current implementation brief, [approved concepts](design-study/native/CONCEPTS.jpg) and acceptance checks |
+| [First arrival](design-study/arrival/PROMPT.md) | Current implementation brief, [three Tokyo studies](design-study/arrival/STUDIES.jpg) and [motion timing](design-study/arrival/MOTION.md) |
+| [Native design prompt](design-study/native/BRIEF.md) | Earlier direction, [approved concepts](design-study/native/CONCEPTS.jpg) and acceptance checks |
 | [`AI_START_PROMPT.md`](AI_START_PROMPT.md) | Original instructions for beginning stage 1 |
 | [`globe-blueprint/blueprint.md`](globe-blueprint/blueprint.md) | The full plan: scope, technology, data rules, artwork, App Store path, costs and open decisions |
 | [`mockups/v9/`](mockups/v9/) | The current designs: 132 screens and the app icon. Read its `README.md` first |
