@@ -22,4 +22,7 @@ curl -fL "$base/ne_10m_admin_0_countries.geojson" -o "$work/countries.geojson"
 curl -fL "$base/ne_10m_admin_1_states_provinces.geojson" -o "$work/states.geojson"
 curl -fL https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/august/world.topo.bathy.200408.3x5400x2700.jpg -o "$work/BlueMarble.jpg"
 "$work/venv/bin/python" app/Tools/geo/generate.py "$work"
+"$work/venv/bin/python" app/Tools/geo/place_icons.py "$work"
 ```
+
+The Places thumbnails use the same inks. Some show a close crop of the main landmass for recognition at icon size. These are decorative thumbnails. Counts come from the trip records.

@@ -20,10 +20,13 @@ for trip in trips:
         assert -90 <= city["latitude"] <= 90 and -180 <= city["longitude"] <= 180
         if code == "US":
             assert city["region"] in regions and city["region"].startswith("US-")
-            states.add(city["region"])
+            if city["region"] != "US-DC":
+                states.add(city["region"])
         count += 1
-    folder = app / "Assets.xcassets" / f"Vinyl-{code}.imageset"
-    entries = json.loads((folder / "Contents.json").read_text())["images"]
-    assert any((folder / image["filename"]).is_file() for image in entries if "filename" in image)
+    for kind in ("Vinyl", "Coast"):
+        folder = app / "Assets.xcassets" / f"{kind}-{code}.imageset"
+        entries = json.loads((folder / "Contents.json").read_text())["images"]
+        assert any((folder / image["filename"]).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+                   for image in entries if "filename" in image), folder
 assert len(states) == 23 and count == 165
-print(f"Verified {len(trips)} trips and sticker assets, {len(states)} states and {count} cities")
+print(f"Verified {len(trips)} trips, stickers and coastlines, {len(states)} states and {count} cities")

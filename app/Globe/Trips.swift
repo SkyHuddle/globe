@@ -24,7 +24,8 @@ nonisolated struct Trip: Decodable, Hashable, Identifiable {
     let month: Int
     var cities: [City]
 
-    var dateLabel: String { "\(DateFormatter().monthSymbols[month - 1]) \(year)" }
+    private static let months: [String] = DateFormatter().monthSymbols
+    var dateLabel: String { "\(Self.months[month - 1]) \(year)" }
     var city: City { cities[0] }
     var artwork: String { "Vinyl-" + id }
 
@@ -34,6 +35,8 @@ nonisolated struct Trip: Decodable, Hashable, Identifiable {
         return result
     }
 
+    @MainActor static var cityCount: Int { SampleHistory.shared.cityCount }
+    @MainActor static var stateCount: Int { SampleHistory.shared.stateCodes.count }
     @MainActor static var samples: [Trip] { SampleHistory.shared.trips }
 }
 
@@ -42,6 +45,8 @@ nonisolated struct Trip: Decodable, Hashable, Identifiable {
 final class SampleHistory {
     static let shared = SampleHistory()
     private(set) var trips: [Trip]
+    private(set) var cityCount: Int
+    private(set) var stateCodes: Set<String>
 
     private init() {
         guard let url = Bundle.main.url(forResource: "Trips", withExtension: "json"),
@@ -51,6 +56,9 @@ final class SampleHistory {
             preconditionFailure("Missing or invalid sample itinerary")
         }
         trips = samples
+        let cities = samples.flatMap(\.cities)
+        cityCount = cities.count
+        stateCodes = Set(cities.compactMap(\.region)).subtracting(["US-DC"])
     }
 
     // Expand the existing sample trips without suggesting that a new
@@ -76,5 +84,7 @@ final class SampleHistory {
         guard let index = trips.firstIndex(where: { $0.id == suggestion.id }),
               !trips[index].cities.contains(suggestion.city) else { return }
         trips[index].cities.append(suggestion.city)
+        cityCount += 1
+        if let state = suggestion.city.region, state != "US-DC" { stateCodes.insert(state) }
     }
 }

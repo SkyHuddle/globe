@@ -34,7 +34,13 @@ private struct PrototypeTabs: View {
     @State private var site: Trip?
     @State private var memory: Trip?
     @State private var adding = false
+    #if targetEnvironment(simulator)
+    @State private var placed = UserDefaults.standard.bool(forKey: "stickerPlaced")
+    #else
     @State private var placed = false
+    #endif
+    @Namespace private var transitions
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         TabView(selection: $page) {
@@ -54,17 +60,23 @@ private struct PrototypeTabs: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 8) {
-            TravelBar(page: $page, placed: placed) { adding = true }
+            TravelBar(page: $page, placed: placed, transitions: transitions) { adding = true }
         }
         .background(Color(hex: 0x070E1E).ignoresSafeArea())
         .tint(.white)
         .sheet(isPresented: $adding) {
-            AddSamplePlace { suggestion in
+            let form = AddSamplePlace { suggestion in
                 SampleHistory.shared.append(suggestion)
                 adding = false
                 show(suggestion)
             }
+            if reduceMotion {
+                form
+            } else {
+                form.navigationTransition(.zoom(sourceID: "add", in: transitions))
+            }
         }
+        .sensoryFeedback(.success, trigger: Trip.cityCount)
         .fullScreenCover(item: $memory) { trip in
             NightFlightView(trip: trip)
         }
@@ -83,13 +95,27 @@ private struct PrototypeTabs: View {
     }
 }
 
+struct TravelPress: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.79 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.966 : 1)
+            .animation(reduceMotion ? nil : .spring(duration: 0.23, bounce: 0.12),
+                       value: configuration.isPressed)
+    }
+}
+
 private struct TravelBar: View {
     @Binding var page: Page
     let placed: Bool
+    let transitions: Namespace.ID
     let add: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.verticalSizeClass) private var vertical
+    @Environment(\.accessibilityReduceTransparency) private var solid
     @Namespace private var capsule
     private var compact: Bool { vertical == .compact }
 
@@ -102,12 +128,14 @@ private struct TravelBar: View {
                             Image(systemName: item.icon)
                                 .symbolVariant(item == page ? .fill : .none)
                                 .font(.title3.weight(.medium))
+                                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                                 .frame(height: 23)
                                 .overlay(alignment: .topTrailing) {
                                     if !placed && item == .passport {
                                         Circle().fill(Color(hex: 0xFF86C0))
                                             .frame(width: 9, height: 9)
                                             .offset(x: 8, y: -2)
+                                            .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
                                     }
                                 }
                             if !compact {
@@ -117,7 +145,7 @@ private struct TravelBar: View {
                             }
                         }
                         .frame(maxWidth: .infinity)
-                        .frame(minHeight: compact ? 39 : 56)
+                        .frame(minHeight: compact ? 44 : 56)
                         .contentShape(Capsule())
                         .background {
                             if item == page {
@@ -133,7 +161,9 @@ private struct TravelBar: View {
                 }
             }
             .padding(5)
-            .glassEffect(.regular.tint(Color(hex: 0x172740).opacity(0.7)), in: Capsule())
+            .background(solid ? Color(hex: 0x172740) : .clear, in: Capsule())
+            .glassEffect(.regular.tint(Color(hex: 0x172740).opacity(0.68)), in: Capsule())
+            .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: placed)
             .animation(reduceMotion ? nil : .spring(duration: 0.34, bounce: 0.17), value: page)
             Button(action: add) {
                 Image(systemName: "plus")
@@ -142,9 +172,10 @@ private struct TravelBar: View {
                     .frame(width: compact ? 48 : 64, height: compact ? 48 : 64)
                     .background(.white, in: Circle())
             }
+            .matchedTransitionSource(id: "add", in: transitions)
             .accessibilityLabel("Add a sample city")
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TravelPress())
         .sensoryFeedback(.selection, trigger: page)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(maxWidth: 490)
