@@ -87,7 +87,7 @@ private struct Weave: View {
 }
 
 private struct CompassRose: Shape {
-    func path(in rect: CGRect) -> Path {
+    nonisolated func path(in rect: CGRect) -> Path {
         let r = rect.width / 2
         var path = Path()
         for radius: CGFloat in [1, 0.86, 0.83] {

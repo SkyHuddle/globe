@@ -113,7 +113,7 @@ private struct TripRow: View {
         .padding(.horizontal, 14).padding(.vertical, 11)
         .background(Color(hex: 0x152644), in: RoundedRectangle(cornerRadius: 26))
         .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(.white.opacity(0.19)) }
-        .scrollTransition { content, phase in
+        .scrollTransition { [reduceMotion] content, phase in
             content.scaleEffect(reduceMotion || phase.isIdentity ? 1 : 0.96)
         }
     }

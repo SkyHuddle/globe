@@ -63,7 +63,7 @@ private struct OrbitGroup {
 }
 
 private struct OrbitPin: Shape {
-    func path(in rect: CGRect) -> Path {
+    nonisolated func path(in rect: CGRect) -> Path {
         var path = Path()
         path.move(to: CGPoint(x: 15, y: 38))
         path.addCurve(to: .init(x: 0, y: 15), control1: .init(x: 10, y: 30), control2: .init(x: 0, y: 24))
