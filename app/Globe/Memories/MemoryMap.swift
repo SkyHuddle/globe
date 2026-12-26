@@ -6,11 +6,16 @@ struct MemoryMap: View {
     let flight: Flight?
     @Environment(\.colorSchemeContrast) private var contrast
 
-    private static let atlas: Image = {
-        guard let path = Bundle.main.path(forResource: "Orbit", ofType: "jpg"),
-              let texture = UIImage(contentsOfFile: path) else { return Image("Orbit.jpg") }
+    // The sample atlas has twenty countries baked into it. For a personal
+    // journal, let only the recorded city lights carry the travel history.
+    private static let terrain = texture("OrbitLand")
+    private static let demo = texture("Orbit")
+
+    private static func texture(_ name: String) -> Image {
+        guard let path = Bundle.main.path(forResource: name, ofType: "jpg"),
+              let texture = UIImage(contentsOfFile: path) else { return Image(name + ".jpg") }
         return Image(uiImage: texture)
-    }()
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -41,7 +46,7 @@ struct MemoryMap: View {
         let shader = ShaderLibrary.nightEarth(
             .float2(size),
             .float3(Float(camera.latitude), Float(camera.longitude), Float(camera.radius)),
-            .image(Self.atlas)
+            .image(SampleHistory.shared.isPersonal ? Self.terrain : Self.demo)
         )
         return Rectangle()
             .fill(.white)

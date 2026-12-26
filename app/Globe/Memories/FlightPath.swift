@@ -98,3 +98,34 @@ nonisolated struct FlightCamera {
         return CGPoint(x: x, y: edge + (above ? -32 : 32))
     }
 }
+
+/// Personal entries each identify one dated city. A demo entry represents an
+/// entire country with a shared month and a list of cities.
+nonisolated struct MemoryYear: Identifiable {
+    let year: Int
+    let visits: [Trip]
+    let countries: [Trip]
+    let cityCount: Int
+
+    var id: Int { year }
+    var countryCount: Int { countries.count }
+
+    init(year: Int, itinerary: [Trip], personal: Bool) {
+        self.year = year
+        let entries = itinerary.filter { $0.year == year }
+        visits = entries
+        var seen: Set<String> = []
+        countries = entries.filter { seen.insert($0.id).inserted }
+        if personal {
+            cityCount = Set(entries.map(\.visitID)).count
+        } else {
+            cityCount = countries.reduce(0) { $0 + $1.cities.count }
+        }
+    }
+
+    var totals: String {
+        let places = countryCount == 1 ? "1 country" : "\(countryCount) countries"
+        let cities = cityCount == 1 ? "1 city" : "\(cityCount) cities"
+        return "\(places) · \(cities)"
+    }
+}

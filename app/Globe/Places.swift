@@ -3,6 +3,8 @@ import SwiftUI
 struct TripList: View {
     let show: (Trip) -> Void
     let replay: (Trip) -> Void
+    let addPlace: () -> Void
+    let timeline: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var contrast
     @State private var query = ""
@@ -45,8 +47,21 @@ struct TripList: View {
             }
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 10) {
-                    if !searching { header }
-                    if term.isEmpty {
+                    if !searching {
+                        header
+                        journalControls
+                    }
+                    if Trip.samples.isEmpty {
+                        ContentUnavailableView {
+                            Label("Your first city", systemImage: "mappin.and.ellipse")
+                        } description: {
+                            Text("Add a visit to start your map and collect a sticker.")
+                        } actions: {
+                            Button("Add a place", action: addPlace).buttonStyle(.borderedProminent).tint(.blue)
+                            Button("Explore sample trips") { SampleHistory.shared.switchBook() }.frame(minHeight: 44)
+                        }
+                        .padding(.vertical, 30)
+                    } else if term.isEmpty {
                         index
                     } else {
                         searchResults
@@ -70,12 +85,39 @@ struct TripList: View {
 
     private var response: Animation? { reduceMotion ? nil : .snappy(duration: 0.32) }
 
+    @ViewBuilder private var journalControls: some View {
+        if !Trip.samples.isEmpty {
+            HStack {
+                Button(action: timeline) {
+                    Label("Timeline", systemImage: "calendar")
+                        .padding(.horizontal, 14).frame(minHeight: 44)
+                        .background(.white.opacity(0.13), in: Capsule())
+                }.buttonStyle(TravelPress())
+                Spacer()
+                Menu {
+                    Button(SampleHistory.shared.isPersonal ? "Explore sample trips" : "My journal",
+                           systemImage: "book") { SampleHistory.shared.switchBook() }
+                } label: {
+                    HStack(spacing: 5) {
+                        Text(SampleHistory.shared.isPersonal ? "My journal" : "Sample trips")
+                        Image(systemName: "chevron.down").font(.caption)
+                    }
+                    .foregroundStyle(Color(hex: 0xB8DDF8))
+                    .frame(minHeight: 44)
+                }
+            }
+            .font(.subheadline.bold())
+        }
+    }
+
     private var header: some View {
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 5) {
                 Text("Places").font(.largeTitle.bold()).tracking(-1)
                     .accessibilityAddTraits(.isHeader)
-                Text("\(Trip.samples.count) countries  ·  \(Trip.cityCount) cities")
+                let countries = Trip.samples.count == 1 ? "1 country" : "\(Trip.samples.count) countries"
+                let cities = Trip.cityCount == 1 ? "1 city" : "\(Trip.cityCount) cities"
+                Text("\(countries)  ·  \(cities)")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
                     .contentTransition(.numericText())
@@ -109,7 +151,9 @@ struct TripList: View {
     }
 
     @ViewBuilder private var index: some View {
-        let groups = Dictionary(grouping: Trip.samples, by: \.year)
+        let visitsByYear = Dictionary(grouping: Trip.visits, by: \.year)
+        let groups = SampleHistory.shared.isPersonal
+            ? visitsByYear.mapValues { Journal.countries(in: $0) } : visitsByYear
         let years = groups.keys.sorted { oldestFirst ? $0 < $1 : $0 > $1 }
         ForEach(years, id: \.self) { year in
             let visits = groups[year] ?? []
@@ -123,9 +167,10 @@ struct TripList: View {
             .accessibilityAddTraits(.isHeader)
             .padding(.top, 10)
             ForEach(oldestFirst ? Array(visits.reversed()) : visits) { trip in
-                TripRow(trip: trip, expanded: expanded == trip.id,
+                TripRow(trip: trip, expanded: expanded == "\(year)-" + trip.id,
                         toggle: {
-                            withAnimation(response) { expanded = expanded == trip.id ? nil : trip.id }
+                            let key = "\(year)-" + trip.id
+                            withAnimation(response) { expanded = expanded == key ? nil : key }
                         }, show: show, replay: replay)
             }
         }
@@ -230,6 +275,7 @@ private struct TripRow: View {
 private struct CityLine: View {
     let trip: Trip
     let city: City
+    @State private var confirmRemoval = false
     let show: (Trip) -> Void
     let replay: (Trip) -> Void
 
@@ -238,12 +284,34 @@ private struct CityLine: View {
             Button { show(trip.focusing(city)) } label: {
                 HStack(spacing: 10) {
                     Image(systemName: "mappin.and.ellipse").foregroundStyle(Color(hex: 0x9DDAFF))
-                    Text(city.name).font(.body.weight(.medium)).multilineTextAlignment(.leading)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(city.name).font(.body.weight(.medium)).multilineTextAlignment(.leading)
+                        if city.visited != nil {
+                            Text(trip.focusing(city).stampLabel).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
                 }
                 .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .accessibilityLabel("Show \(city.name) on the globe")
+            .accessibilityValue(trip.focusing(city).stampLabel)
+            if city.visited != nil {
+                Menu {
+                    Button("Remove city", systemImage: "trash", role: .destructive) { confirmRemoval = true }
+                } label: {
+                    Image(systemName: "ellipsis").frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("Options for \(city.name)")
+                .confirmationDialog("Remove \(city.name) and its saved photo from this journal?",
+                                    isPresented: $confirmRemoval, titleVisibility: .visible) {
+                    Button("Remove city", role: .destructive) {
+                        _ = SampleHistory.shared.remove(trip.focusing(city))
+                    }
+                } message: {
+                    Text("Removing the last city in a country also removes its sticker.")
+                }
+            }
             Button { replay(trip.focusing(city)) } label: {
                 Image(systemName: "airplane")
                     .font(.headline).rotationEffect(.degrees(-35))
@@ -254,50 +322,5 @@ private struct CityLine: View {
         }
         .padding(.vertical, 4)
         .buttonStyle(TravelPress())
-    }
-}
-
-struct AddSamplePlace: View {
-    let select: (Trip) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    ForEach(SampleHistory.shared.suggestions) { trip in
-                        Button { select(trip) } label: {
-                            HStack(spacing: 14) {
-                                Image(trip.artwork).resizable().scaledToFit()
-                                    .frame(width: 52, height: 55)
-                                    .accessibilityHidden(true)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(trip.city.name).font(.headline)
-                                    Text(trip.country).font(.subheadline).foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Image(systemName: "plus.circle.fill").font(.title2)
-                            }
-                        }
-                        .listRowBackground(Color(hex: 0x192D4F))
-                    }
-                } header: {
-                    Text("Add to a sample trip for this session")
-                }
-                if SampleHistory.shared.suggestions.isEmpty {
-                    Label("All sample cities added", systemImage: "checkmark.circle")
-                }
-            }
-            .navigationTitle("Add a place")
-            .scrollContentBackground(.hidden)
-            .background(Color(hex: 0x0B1830))
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-            }
-        }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
     }
 }

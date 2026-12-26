@@ -33,66 +33,139 @@ private struct PrototypeTabs: View {
     @State private var page = Page(rawValue: UserDefaults.standard.string(forKey: "startTab") ?? "") ?? .map
     @State private var site: Trip?
     @State private var memory: Trip?
+    @State private var showTimeline = false
     @State private var adding = false
-    #if targetEnvironment(simulator)
-    @State private var placed = UserDefaults.standard.bool(forKey: "stickerPlaced")
-    #else
-    @State private var placed = false
-    #endif
+    @State private var director = ArrivalDirector()
+    @State private var history = SampleHistory.shared
+    @State private var saved: Trip?
+    @State private var firstCountry = false
     @Namespace private var transitions
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        // The native tab host can consume an outer bottom safe-area inset.
-        // Reserve the bar's actual measured height in the parent layout.
         VStack(spacing: 8) {
-            TabView(selection: $page) {
-                Tab("Map", systemImage: Page.map.icon, value: .map) {
-                    GlobeView(site: $site, placed: placed,
-                              openPassport: { page = .passport },
-                              openMemories: { memory = $0 })
-                        .toolbar(.hidden, for: .tabBar)
+            destinations
+                .id(history.isPersonal)
+                .overlay {
+                    if director.inTransit, let trip = director.destination {
+                        ArrivalTransfer(director: director, trip: trip)
+                    }
                 }
-                Tab("Places", systemImage: Page.places.icon, value: .places) {
-                    TripList(show: show, replay: { memory = $0 })
-                        .toolbar(.hidden, for: .tabBar)
-                }
-                Tab("Passport", systemImage: Page.passport.icon, value: .passport) {
-                    StickerView(placed: $placed)
-                        .toolbar(.hidden, for: .tabBar)
-                }
-            }
-            TravelBar(page: $page, placed: placed, transitions: transitions) { adding = true }
+            TravelBar(page: Binding(get: { page }, set: { selected in
+                director.cancel()
+                page = selected
+            }), placed: history.pending.isEmpty, transitions: transitions, add: add)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .background(Color(hex: page == .passport ? 0x0B1732 : 0x070E1E).ignoresSafeArea())
+        .environment(director)
         .tint(.white)
-        .sheet(isPresented: $adding) {
-            let form = AddSamplePlace { suggestion in
-                SampleHistory.shared.append(suggestion)
-                adding = false
-                show(suggestion)
-            }
+        .sheet(isPresented: $adding, onDismiss: focusSaved) {
+            let form = AddPlace(save: save)
             if reduceMotion {
                 form
             } else {
                 form.navigationTransition(.zoom(sourceID: "add", in: transitions))
             }
         }
-        .sensoryFeedback(.success, trigger: Trip.cityCount)
         .fullScreenCover(item: $memory) { trip in
-            NightFlightView(trip: trip)
+            NightFlightView(trip: trip, showTimeline: showTimeline)
         }
+        .alert("Journal", isPresented: Binding(
+            get: { history.problem != nil }, set: { if !$0 { history.problem = nil } }
+        )) { Button("OK") { history.problem = nil } }
+        message: { Text(history.problem ?? "") }
+        .onChange(of: director.phase) { _, phase in
+            if phase == .ink {
+                director.choreograph(reduced: reduceMotion) { page = .passport }
+            }
+        }
+        .onChange(of: history.isPersonal) { _, _ in
+            director.cancel()
+            site = nil
+            page = .map
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { director.cancel() }
+        }
+        .onChange(of: reduceMotion) { _, _ in director.cancel() }
         .task {
             #if targetEnvironment(simulator)
-            if UserDefaults.standard.bool(forKey: "showNightFlight") {
-                memory = Trip.samples.first { $0.id == "PT" }
+            let flags = UserDefaults.standard
+            if flags.bool(forKey: "showNightFlight") {
+                if let trip = Trip.samples.first(where: { $0.id == "PT" }) { play(trip) }
+            }
+            if flags.bool(forKey: "previewPersonal") { adding = true }
+            if flags.bool(forKey: "previewArrival") {
+                try? await Task.sleep(for: .seconds(4))
+                guard !Task.isCancelled, let japan = Trip.catalog.first(where: { $0.id == "JP" }) else { return }
+                save(japan, Date())
+                focusSaved()
             }
             #endif
         }
     }
 
+    private var destinations: some View {
+        TabView(selection: $page) {
+            Tab("Map", systemImage: Page.map.icon, value: .map) {
+                GlobeView(site: $site, placed: history.pending.isEmpty,
+                          openPassport: { director.cancel(); page = .passport },
+                          openMemories: play, addPlace: add)
+                    .id(history.removed)
+                    .toolbar(.hidden, for: .tabBar)
+            }
+            Tab("Places", systemImage: Page.places.icon, value: .places) {
+                TripList(show: show, replay: play, addPlace: add, timeline: {
+                    guard let visit = Trip.visits.first else { return }
+                    director.cancel()
+                    showTimeline = true
+                    memory = visit
+                })
+                .toolbar(.hidden, for: .tabBar)
+            }
+            Tab("Passport", systemImage: Page.passport.icon, value: .passport) {
+                StickerView(addPlace: add, replay: play)
+                    .toolbar(.hidden, for: .tabBar)
+            }
+        }
+    }
+
+    private func play(_ trip: Trip) {
+        director.cancel()
+        showTimeline = false
+        memory = trip
+    }
+
+    private func add() {
+        director.cancel()
+        adding = true
+    }
+
+    private func save(_ trip: Trip, _ date: Date) {
+        firstCountry = !history.trips.contains { $0.id == trip.id }
+        if history.isPersonal {
+            if history.record(trip, date: date) {
+                saved = trip.recording(on: VisitDay(date))
+            }
+        } else {
+            history.append(trip)
+            saved = trip
+        }
+        if firstCountry, let saved { director.start(saved) }
+        adding = false
+    }
+
+    private func focusSaved() {
+        guard let saved else { return }
+        site = saved
+        page = .map
+        self.saved = nil
+    }
+
     private func show(_ trip: Trip) {
+        director.cancel()
         site = trip
         page = .map
     }
@@ -176,7 +249,7 @@ private struct TravelBar: View {
                     .background(.white, in: Circle())
             }
             .matchedTransitionSource(id: "add", in: transitions)
-            .accessibilityLabel("Add a sample city")
+            .accessibilityLabel("Add a place")
         }
         .buttonStyle(TravelPress())
         .sensoryFeedback(.selection, trigger: page)
