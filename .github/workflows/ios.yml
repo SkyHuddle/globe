@@ -1,0 +1,25 @@
+name: iPhone prototype
+on:
+  push:
+    paths:
+      - 'app/**'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - name: Check Apple silicon and toolchain
+        run: |
+          sw_vers
+          sysctl -n machdep.cpu.brand_string
+          xcodebuild -version
+          xcrun swift --version
+          xcodebuild -showsdks
+          test "$(uname -m)" = arm64
+          xcodebuild -version | grep '^Xcode 27'
