@@ -9,43 +9,47 @@ enum PeelMethod: String, CaseIterable {
 /// backwards from the screen. The mesh projects the original sheet forwards.
 struct VinylSticker: View, Animatable {
     let method: PeelMethod
+    let artwork: String
+    let cut: VinylCut
+    let finish: VinylFinish
+    var light: CGFloat
     var curl: CGFloat
     var heading: CGFloat
 
-    var animatableData: AnimatablePair<CGFloat, CGFloat> {
-        get { AnimatablePair(curl, heading) }
+    var animatableData: AnimatablePair<CGFloat, AnimatablePair<CGFloat, CGFloat>> {
+        get { AnimatablePair(curl, AnimatablePair(heading, light)) }
         set {
             curl = newValue.first
-            heading = newValue.second
+            heading = newValue.second.first
+            light = newValue.second.second
         }
     }
 
     var body: some View {
         GeometryReader { geometry in
             let size = geometry.size
-            // Measured against the 526 × 617 cutout. The sun's outer edge
-            // projects to 0.548…0.571 widths between −20° and −30°. Keep the
-            // reflected edge outside the kangaroo's muzzle, eyes and ears.
-            let degrees: CGFloat = min(30, max(20, -heading))
-            let angle = -degrees * .pi / 180
+            let fraction = min(1, max(0, heading))
+            let slope = (30 + 13 * fraction) * CGFloat.pi / 180
+            let angle = cut.side > 0 ? -slope : slope - .pi
             let normal = CGPoint(x: cos(angle), y: sin(angle))
-            let edge = 0.55 + 0.0021 * (degrees - 20)
-            let depthLimit = 0.355 + 0.0045 * (degrees - 20)
+            let edge = cut.near + (cut.far - cut.near) * fraction
             let amount: CGFloat = sqrt(max(0, min(1, curl)))
-            let length = (edge - depthLimit) * amount * size.width / 1.26
+            let length = cut.travel * amount * size.width
             let depth = edge * size.width - length
-            let radius = max(0.5, length * 0.24)
-            let sticker = Image("Vinyl-AU")
+            let radius = max(0.5, length * 0.224)
+            let sticker = Image(artwork)
+            let facePrint = VinylPrint(artwork: artwork, finish: finish, light: light)
             if curl < 0.01 {
-                sticker.resizable()
+                facePrint
             } else if method == .shader {
                 let shader = ShaderLibrary.vinylCurl(
                     .float2(size), .float(Float(depth)), .float(Float(radius)), .float2(normal)
                 )
-                sticker.resizable().layerEffect(shader, maxSampleOffset: size)
+                facePrint.layerEffect(shader, maxSampleOffset: size)
             } else {
                 Canvas { context, bounds in
                     let artwork = context.resolve(sticker)
+                    let face = context.resolveSymbol(id: 0)
                     let back = context.resolveSymbol(id: 1)
                     let rect = CGRect(origin: .zero, size: bounds)
                     let origin = CGPoint(x: bounds.width / 2 + normal.x * depth,
@@ -70,8 +74,8 @@ struct VinylSticker: View, Animatable {
                         piece.rotate(by: .radians(-Double(angle)))
                         piece.translateBy(x: -origin.x, y: -origin.y)
                         var texture = artwork
-                        if rear, let back {
-                            piece.draw(back, at: .zero, anchor: .topLeading)
+                        if let symbol = (rear ? back : face) {
+                            piece.draw(symbol, at: .zero, anchor: .topLeading)
                         } else {
                             piece.draw(texture, in: rect)
                         }
@@ -95,6 +99,7 @@ struct VinylSticker: View, Animatable {
                     let arc = CGFloat.pi * radius
                     quad(arc, span, 0, arc - span, rear: true)
                 } symbols: {
+                    facePrint.frame(width: size.width, height: size.height).tag(0)
                     Color(hex: 0xF7F5F0)
                         .overlay { BackingPrint().opacity(0.3) }
                         .frame(width: size.width, height: size.height)

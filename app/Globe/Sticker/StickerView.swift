@@ -1,7 +1,9 @@
 import SwiftUI
 
 struct StickerView: View {
-    @Binding var placed: Bool
+    let addPlace: () -> Void
+    let replay: (Trip) -> Void
+    @Environment(ArrivalDirector.self) private var director
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.dynamicTypeSize) private var textSize
@@ -9,6 +11,7 @@ struct StickerView: View {
     @ScaledMetric(relativeTo: .subheadline) private var paperHeight: CGFloat = 62
     @GestureState private var touching = false
     @State private var method: PeelMethod = .shader
+    @State private var finish: VinylFinish = .collection
     @State private var feedback = PeelFeedback()
     @State private var drag: DragGesture.Value?
     @State private var phase: Phase = .idle
@@ -17,59 +20,41 @@ struct StickerView: View {
     @State private var operation = 0
     @State private var haptics = true
     @State private var wave: CGFloat = 1
+    @State private var pulseID: String?
+    @State private var accepted: (code: String, personal: Bool)?
+    @State private var share: PassportShare?
+    @State private var renderFailed = false
 
-    private enum Phase { case idle, lifting, landing, pressing, peeling, returning }
+    private enum Phase { case idle, lifting, landing, pressing, releasing, peeling, returning }
+    private let history = SampleHistory.shared
     private let navy = Color(hex: 0x10264A)
-    private let pink = Color(hex: 0xFF86C0)
+    private let pink = Color(hex: 0xFF99CB)
+    private var next: Trip? { history.pending.first }
+    private var arriving: Bool { director.phase == .book }
+    private var interactive: Bool { phase == .idle && !director.inTransit }
 
     var body: some View {
         VStack(spacing: 10) {
             controls
             GeometryReader { proxy in
-                let layout = PassportLayout(size: proxy.size, paperHeight: paperHeight)
-                let progress = layout.progress(drag?.translation ?? .zero)
-                let lift: CGFloat = phase == .lifting || phase == .peeling ? 1 : progress
-                let ready = drag.map(layout.canPlace) ?? (phase == .lifting || phase == .landing)
-                ZStack(alignment: .topLeading) {
-                    PassportPage(layout: layout, placed: placed && phase != .peeling,
-                                 lift: lift, ready: ready, wave: wave, action: place)
-                        .allowsHitTesting(open && phase == .idle)
-                        .accessibilityHidden(!open)
-                    if open {
-                        tray(layout)
-                        sticker(layout, lift: lift)
-                        if !placed {
-                            Color.clear
-                                .frame(width: layout.source.width + 12, height: layout.source.height)
-                                .contentShape(Rectangle())
-                                .gesture(pullGesture(layout))
-                                .onTapGesture { place() }
-                                .position(layout.origin)
-                                .accessibilityHidden(true)
-                        }
-                    } else {
-                        Color.clear
-                            .frame(width: layout.page.width, height: layout.page.height)
-                            .contentShape(Rectangle())
-                            .onTapGesture { turnCover() }
-                            .position(x: layout.page.midX, y: layout.page.midY)
-                            .accessibilityHidden(true)
-                        Text("Tap to open")
-                            .font(.subheadline.weight(.medium))
-                            .position(x: layout.tray.midX, y: layout.tray.midY)
-                            .onTapGesture { turnCover() }
-                            .accessibilityHidden(true)
+                let layout = PassportLayout(size: proxy.size, paperHeight: paperHeight,
+                                            count: history.trips.count, index: history.collected.count,
+                                            code: next?.id ?? history.collected.last?.id ?? "AU")
+                let frame = proxy.frame(in: .global)
+                let trayCenter = CGPoint(x: frame.minX + layout.origin.x, y: frame.minY + layout.origin.y)
+                book(layout)
+                    .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+                    .coordinateSpace(name: "passport")
+                    .onAppear { if arriving { director.trayCenter = trayCenter } }
+                    .onChange(of: trayCenter) { _, point in
+                        if arriving { director.trayCenter = point }
                     }
-                    PassportCover(turn: open ? 1 : 0)
-                        .frame(width: layout.page.width, height: layout.page.height)
-                        .position(x: layout.page.midX, y: layout.page.midY)
-                        .allowsHitTesting(false)
-                }
-                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
-                .coordinateSpace(name: "passport")
-                .onChange(of: layout) { _, _ in
-                    if phase != .idle || drag != nil { resetInteraction() }
-                }
+                    .onChange(of: arriving) { _, started in
+                        if started { director.trayCenter = trayCenter }
+                    }
+                    .onChange(of: proxy.size) { _, _ in
+                        if phase != .idle || drag != nil { resetInteraction() }
+                    }
             }
         }
         .foregroundStyle(.white)
@@ -79,32 +64,20 @@ struct StickerView: View {
                            startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
         }
-        .task {
-            if haptics { feedback.prepare() }
-            guard !didPresent else { return }
-            didPresent = true
-            #if targetEnvironment(simulator)
-            if UserDefaults.standard.bool(forKey: "showCover") { return }
-            #endif
-            if placed || reduceMotion {
-                open = true
-            } else {
-                let id = operation
-                try? await Task.sleep(for: .milliseconds(540))
-                if !Task.isCancelled && id == operation && !open { turnCover() }
-                #if targetEnvironment(simulator)
-                if UserDefaults.standard.bool(forKey: "previewMotion") {
-                    try? await Task.sleep(for: .seconds(2))
-                    if !Task.isCancelled { place() }
-                }
-                #endif
-            }
-        }
+        .sheet(item: $share) { page in PassportSharePreview(page: page) }
+        .alert("Couldn’t make a preview", isPresented: $renderFailed) {
+            Button("OK", role: .cancel) {}
+        } message: { Text("Your stickers are safe. Try opening the preview again.") }
+        .task(id: arriving) { await presentBook() }
         .onDisappear { suspend() }
         .onChange(of: scenePhase) { _, state in
             if state == .active {
                 if haptics { feedback.prepare() }
             } else { suspend() }
+        }
+        .onChange(of: history.isPersonal) { _, _ in
+            share = nil
+            resetInteraction()
         }
         .onChange(of: reduceMotion) { _, _ in resetInteraction() }
         .onChange(of: haptics) { _, enabled in
@@ -113,101 +86,219 @@ struct StickerView: View {
         .onChange(of: touching) { _, isTouching in
             if !isTouching && drag != nil { cancelPull() }
         }
+        .onChange(of: phase) { _, current in
+            if current == .releasing { returnToLiner() }
+            if current == .pressing { settle() }
+        }
+    }
+
+    private func presentBook() async {
+        if haptics { feedback.prepare() }
+        guard !didPresent || arriving else { return }
+        didPresent = true
+        #if targetEnvironment(simulator)
+        if UserDefaults.standard.bool(forKey: "showCover") { return }
+        #endif
+        if reduceMotion || next == nil {
+            open = true
+        } else {
+            open = false
+            let id = operation
+            try? await Task.sleep(for: .milliseconds(arriving ? 70 : 460))
+            guard !Task.isCancelled, operation == id else { return }
+            if !open { turnCover() }
+        }
+        #if targetEnvironment(simulator)
+        let defaults = UserDefaults.standard
+        if defaults.bool(forKey: "previewMotion") || (arriving && defaults.bool(forKey: "previewArrival")) {
+            try? await Task.sleep(for: .milliseconds(2500))
+            if !Task.isCancelled { place() }
+        }
+        #endif
+    }
+
+    private func book(_ layout: PassportLayout) -> some View {
+        let progress = layout.progress(drag?.translation ?? .zero)
+        let lift: CGFloat = phase == .lifting || phase == .peeling ? 1 : progress
+        let ready = drag.map(layout.canPlace) ?? (phase == .lifting || phase == .landing)
+        return ZStack(alignment: .topLeading) {
+            PassportPage(layout: layout, collected: history.collected, waiting: next,
+                         sample: !history.isPersonal, finish: finish,
+                         lift: lift, ready: ready, wave: wave, pulseID: pulseID,
+                         action: place, replay: replay)
+                .allowsHitTesting(open && interactive && drag == nil)
+                .accessibilityHidden(!open || !interactive)
+            if open {
+                tray(layout)
+                if let next {
+                    sticker(next, layout, lift: lift)
+                        .id(next.id)
+                        .opacity(director.inTransit ? 0 : 1)
+                        .transition(.identity)
+                    Color.clear
+                        .frame(width: layout.source.width + 12, height: layout.source.height)
+                        .contentShape(Rectangle())
+                        .gesture(pullGesture(layout))
+                        .onTapGesture { place() }
+                        .position(layout.origin)
+                        .allowsHitTesting(interactive)
+                        .accessibilityHidden(true)
+                }
+            } else {
+                Color.clear
+                    .frame(width: layout.page.width, height: layout.page.height)
+                    .contentShape(Rectangle())
+                    .onTapGesture { turnCover() }
+                    .position(x: layout.page.midX, y: layout.page.midY)
+                    .accessibilityHidden(true)
+                Text("Tap to open")
+                    .font(.subheadline.weight(.medium))
+                    .position(x: layout.tray.midX, y: layout.tray.midY)
+                    .onTapGesture { turnCover() }
+                    .accessibilityHidden(true)
+            }
+            PassportCover(turn: open ? 1 : 0)
+                .frame(width: layout.page.width, height: layout.page.height)
+                .position(x: layout.page.midX, y: layout.page.midY)
+                .allowsHitTesting(false)
+        }
     }
 
     private var controls: some View {
-        HStack(spacing: 10) {
-            Text("Passport")
-                .font(.title.bold()).fontDesign(.rounded)
-                .lineLimit(1).minimumScaleFactor(0.65)
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Passport")
+                    .font(.title.bold()).fontDesign(.rounded)
+                    .lineLimit(1).minimumScaleFactor(0.65)
+                if !history.isPersonal {
+                    Text("Sample journal").font(.caption.weight(.medium))
+                        .foregroundStyle(.white.opacity(0.82))
+                }
+            }
             Spacer(minLength: 0)
             Menu {
+                Picker("Sticker finish", selection: $finish) {
+                    ForEach(VinylFinish.allCases, id: \.self) { style in
+                        Text(style.rawValue).tag(style)
+                    }
+                }
+                .pickerStyle(.menu)
                 Picker("Peel effect", selection: $method) {
-                    ForEach(PeelMethod.allCases, id: \.self) { method in
-                        Text(method.rawValue).tag(method)
+                    ForEach(PeelMethod.allCases, id: \.self) { effect in
+                        Text(effect.rawValue).tag(effect)
                     }
                 }
                 Toggle("Sticker haptics", isOn: $haptics)
+                if let last = history.collected.last, open {
+                    Button("Peel off \(last.country)", action: peelOff)
+                }
             } label: {
                 Image(systemName: "ellipsis").frame(width: 44, height: 44)
             }
             .glassEffect(.regular, in: Circle())
             .accessibilityLabel("Sticker options")
-            Button(action: turnCover) {
-                Label(open ? "Cover" : "Open", systemImage: "book.closed")
-                    .labelStyle(.titleAndIcon)
-                    .font(.subheadline.bold())
-                    .lineLimit(1)
-                    .padding(.horizontal, 13)
-                    .frame(minHeight: 44)
+            if open && !history.collected.isEmpty {
+                Button {
+                    share = PassportShare(trips: history.collected, sample: !history.isPersonal, finish: finish)
+                    renderFailed = share == nil
+                } label: {
+                    Image(systemName: "square.and.arrow.up").frame(width: 44, height: 44)
+                }
+                .glassEffect(.regular.interactive(), in: Circle())
+                .accessibilityLabel("Preview page for sharing")
             }
-            .buttonStyle(.plain)
-            .glassEffect(.regular.interactive(), in: Capsule())
+            Button(action: turnCover) {
+                Image(systemName: open ? "book.closed" : "book")
+                    .frame(width: 44, height: 44)
+            }
+            .glassEffect(.regular.interactive(), in: Circle())
             .accessibilityLabel(open ? "Close passport" : "Open passport")
         }
+        .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .disabled(phase != .idle || drag != nil)
+        .disabled(!interactive || drag != nil)
         .padding(.horizontal, 18)
     }
 
     private func tray(_ layout: PassportLayout) -> some View {
         let tray = layout.tray
-        return HStack(spacing: 10) {
-            if placed {
+        return HStack(spacing: 8) {
+            if let next {
+                releaseLiner(next, layout)
+            } else if let last = history.collected.last {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.title2).foregroundStyle(Color(hex: 0x7BE6AD))
-                Text(textSize.isAccessibilitySize ? "Stuck in" : "Australia is stuck in")
-                    .accessibilityLabel("Australia is stuck in")
+                Button { replay(last) } label: {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(last.country)
+                        if !textSize.isAccessibilitySize {
+                            Text("Replay trip").font(.subheadline)
+                                .foregroundStyle(.white.opacity(0.87))
+                        }
+                    }
+                    .frame(minHeight: 44)
+                }
+                .accessibilityLabel("Replay \(last.country)")
                 Spacer(minLength: 0)
                 Button(action: peelOff) {
                     Text("Peel off").frame(minHeight: 44)
                 }
-                    .accessibilityLabel("Peel Australia off the page")
-                    .foregroundStyle(pink)
-                    .padding(.trailing, 8)
+                .accessibilityLabel("Peel \(last.country) off the page")
+                .foregroundStyle(pink)
+                .padding(.trailing, 8)
             } else {
-                AustraliaCut()
-                    .fill(Color(hex: 0xE6DFD4))
-                    .stroke(Color(hex: 0xB8AF9D), lineWidth: 0.7)
-                    .frame(width: layout.source.width, height: layout.source.height)
-                    .rotationEffect(.degrees(reduceMotion ? 0 : -7))
-                    .background { BackingPrint().opacity(0.3).frame(height: tray.height).clipped() }
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    if let drag {
-                        Text(layout.canPlace(drag) ? "Let go to stick it in" : "Pull onto the page")
-                        if !textSize.isAccessibilitySize { hint("Or return it here") }
-                    } else if !textSize.isAccessibilitySize && tray.width >= 313 {
-                        Text("Australia")
-                        hint("Peel to place")
-                    }
-                }
-                Spacer(minLength: 0)
-                if drag == nil {
-                    Button(action: place) {
-                        Text(textSize.isAccessibilitySize || tray.width < 313 ? "Stick Australia" : "Stick it for me")
-                            .font(.subheadline.bold())
-                            .padding(.horizontal, 14).frame(minHeight: 44)
-                            .foregroundStyle(.white)
-                            .background(navy, in: Capsule())
-                    }
-                    .accessibilityLabel("Stick Australia in my passport")
+                Button(action: addPlace) {
+                    Label("Add a place", systemImage: "plus")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
             }
         }
         .buttonStyle(.plain)
-        .font(.headline)
-        .fontDesign(.rounded)
+        .font(.headline).fontDesign(.rounded)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .foregroundStyle(placed ? .white : navy)
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .foregroundStyle(next == nil ? .white : navy)
         .padding(.horizontal, 11)
         .frame(width: tray.width, height: tray.height)
-        .background(placed ? Color.white.opacity(0.13) : Color(hex: 0xFAF6ED),
+        .background(next == nil ? Color.white.opacity(0.13) : Color(hex: 0xFAF6ED),
                     in: RoundedRectangle(cornerRadius: 20))
-        .disabled(phase != .idle)
+        .disabled(!interactive)
         .position(x: tray.midX, y: tray.midY)
+    }
+
+    @ViewBuilder
+    private func releaseLiner(_ trip: Trip, _ layout: PassportLayout) -> some View {
+        let compact = textSize.isAccessibilitySize || layout.tray.width < 315
+        Image(trip.artwork).renderingMode(.template).resizable()
+            .foregroundStyle(Color(hex: 0xE6DFD4))
+            .frame(width: layout.source.width, height: layout.source.height)
+            .rotationEffect(.degrees(reduceMotion ? 0 : -7))
+            .background { BackingPrint().opacity(0.3).frame(height: layout.tray.height).clipped() }
+            .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 2) {
+            if let drag {
+                Text(layout.canPlace(drag) ? "Let go to stick it in" : "Pull onto the page")
+                if !textSize.isAccessibilitySize { hint("Or return it here") }
+            } else {
+                Text(trip.country)
+                if !textSize.isAccessibilitySize {
+                    hint(history.pending.count > 1 ? "\(history.pending.count) waiting" : "Peel to place")
+                }
+            }
+        }
+        Spacer(minLength: 0)
+        if drag == nil {
+            Button(action: place) {
+                Text(compact ? "Stick it" : "Stick it for me")
+                    .font(.subheadline.bold())
+                    .padding(.horizontal, compact ? 10 : 14).frame(minHeight: 44)
+                    .foregroundStyle(.white)
+                    .background(navy, in: Capsule())
+            }
+            .accessibilityLabel("Stick \(trip.country) in my passport")
+            .accessibilityValue("\(history.pending.count) waiting")
+        }
     }
 
     private func hint(_ text: String) -> some View {
@@ -216,37 +307,40 @@ struct StickerView: View {
     }
 
     @ViewBuilder
-    private func sticker(_ layout: PassportLayout, lift: CGFloat) -> some View {
+    private func sticker(_ trip: Trip, _ layout: PassportLayout, lift: CGFloat) -> some View {
         let offset = drag?.translation ?? .zero
         let source = layout.source
         let target = layout.target
         let flying = phase == .lifting || phase == .peeling
-        let landing = (placed && !flying) || phase == .landing
-        let heldWidth = reduceMotion ? source.width : max(source.width, layout.width * 1.75)
-        let width = landing ? layout.width : source.width + (heldWidth - source.width) * lift
-        let curl: CGFloat = landing || reduceMotion ? 0 : 0.22 + 0.78 * sin(2.53 * lift)
+        let onPage = phase == .landing || phase == .releasing
+        let heldWidth = reduceMotion ? source.width : max(source.width, min(layout.width * 1.75, 198))
+        let width = onPage ? layout.width : source.width + (heldWidth - source.width) * lift
+        let curl: CGFloat = onPage || reduceMotion ? 0 : 0.22 + 0.78 * sin(2.53 * lift)
         let direction = max(-1, min(1, (offset.width + offset.height) / source.height))
-        let tilt = landing || reduceMotion ? 0 : -7 + 12 * Double(lift) + 4 * Double(direction)
+        let tilt = onPage || reduceMotion ? 0 : -7 + 12 * Double(lift) + 4 * Double(direction)
         let center = CGPoint(x: source.midX + offset.width,
                              y: source.midY + offset.height - (reduceMotion ? 0 : 16 * lift))
         let peak = CGPoint(x: (source.midX + target.x) / 2,
                            y: (source.midY + target.y) / 2 - min(115, layout.page.height * 0.25))
-        if reduceMotion && landing {
-            Image("Vinyl-AU").resizable()
-                .frame(width: layout.width, height: layout.width * 617 / 526)
+        let style = finish.resolved(for: trip.id)
+        let light: CGFloat = onPage || reduceMotion ? 0.34 : 0.34 + lift * 0.26 + direction * 0.24
+        if reduceMotion && onPage {
+            VinylPrint(artwork: trip.artwork, finish: style)
+                .frame(width: layout.width, height: layout.width * layout.cut.aspect)
                 .position(target)
                 .transition(.opacity)
                 .accessibilityHidden(true)
         } else {
-            VinylSticker(method: method, curl: curl, heading: -25 + direction * 5)
-                .frame(width: width, height: width * 617 / 526)
+            VinylSticker(method: method, artwork: trip.artwork, cut: layout.cut, finish: style,
+                         light: light, curl: curl, heading: 0.5 - direction * 0.5)
+                .frame(width: width, height: width * layout.cut.aspect)
                 .shadow(color: Color(hex: 0x120F25).opacity(0.36), radius: 1.7 + 10 * lift,
                         x: 2 * lift, y: 1.4 + 12 * lift)
                 .scaleEffect(x: phase == .landing ? 1.055 : 1, y: phase == .landing ? 0.97 : 1)
                 .rotationEffect(.degrees(tilt))
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-                .position(landing ? target : (flying ? peak : center))
+                .position(onPage ? target : (flying ? peak : center))
                 .transition(.opacity)
         }
     }
@@ -255,16 +349,17 @@ struct StickerView: View {
         DragGesture(minimumDistance: 4, coordinateSpace: .named("passport"))
             .updating($touching) { _, down, _ in down = true }
             .onChanged { value in
-                guard phase == .idle, !placed, open, scenePhase == .active else { return }
+                guard interactive, next != nil, open, scenePhase == .active else { return }
                 drag = value
                 let distance = hypot(value.location.x - layout.target.x, value.location.y - layout.target.y)
                 feedback.pull(layout.progress(value.translation),
                               near: layout.canPlace(value) && distance < layout.width * 0.56)
             }
             .onEnded { value in
-                guard drag != nil, phase == .idle else { return }
+                guard drag != nil, interactive, let trip = next else { return }
                 if layout.canPlace(value) {
                     operation += 1
+                    accepted = (trip.id, history.isPersonal)
                     land(operation)
                 } else { cancelPull() }
             }
@@ -279,9 +374,10 @@ struct StickerView: View {
     }
 
     private func place() {
-        guard phase == .idle, !placed, drag == nil, open else { return }
+        guard interactive, let trip = next, drag == nil, open else { return }
         operation += 1
         let id = operation
+        accepted = (trip.id, history.isPersonal)
         if reduceMotion {
             land(id)
             return
@@ -296,33 +392,52 @@ struct StickerView: View {
     }
 
     private func land(_ id: Int) {
-        guard !placed else { return }
+        pulseID = accepted?.code
         wave = reduceMotion ? 1 : 0
         withAnimation(.timingCurve(0.32, 0.12, 0.67, 1, duration: reduceMotion ? 0.12 : 0.18)) {
             phase = .landing
             drag = nil
         } completion: {
             guard operation == id, phase == .landing else { return }
-            feedback.release(placed: true)
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.19)) {
-                placed = true
-                phase = .pressing
-            } completion: {
-                guard operation == id, phase == .pressing else { return }
-                phase = .idle
+            withAnimation(.easeOut(duration: reduceMotion ? 0.12 : 0.22)) {
+                let saved = commitPlacement()
+                phase = saved ? .pressing : .idle
+                feedback.release(placed: saved)
             }
-            if !reduceMotion { withAnimation(.easeOut(duration: 0.4)) { wave = 1 } }
+        }
+    }
+
+    // Lock the command to a specific sticker and book. A second queued
+    // country must never inherit the completion of an earlier release.
+    private func commitPlacement() -> Bool {
+        defer { accepted = nil }
+        guard let accepted, accepted.personal == history.isPersonal,
+              let trip = next, trip.id == accepted.code else { return false }
+        history.setPlaced(true, for: trip)
+        guard history.collected.last?.id == trip.id else { return false }
+        if arriving { director.cancel() }
+        return true
+    }
+
+    private func settle() {
+        let id = operation
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.4)) {
+            wave = 1
+        } completion: {
+            if operation == id && phase == .pressing { phase = .idle }
         }
     }
 
     private func peelOff() {
-        guard placed, phase == .idle else { return }
+        guard interactive, let trip = history.collected.last else { return }
         operation += 1
+        history.setPlaced(false, for: trip)
+        guard next?.id == trip.id else { return }
+        if !reduceMotion { phase = .releasing }
+    }
+
+    private func returnToLiner() {
         let id = operation
-        if reduceMotion {
-            withAnimation(.easeOut(duration: 0.12)) { placed = false }
-            return
-        }
         feedback.pull(0.4, near: false)
         withAnimation(.easeOut(duration: 0.18)) {
             phase = .peeling
@@ -330,7 +445,6 @@ struct StickerView: View {
             guard operation == id, phase == .peeling else { return }
             feedback.release(placed: false)
             withAnimation(.easeInOut(duration: 0.23)) {
-                placed = false
                 phase = .returning
             } completion: {
                 guard operation == id, phase == .returning else { return }
@@ -344,16 +458,14 @@ struct StickerView: View {
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.24)) { drag = nil }
     }
 
-    // A user-confirmed action persists through backgrounding. A live drag
-    // cancels. Invalidate completions even if a second pull starts immediately.
     private func resetInteraction() {
         operation += 1
         feedback.release(placed: false)
         drag = nil
-        if phase == .landing || phase == .lifting { placed = true }
-        if phase == .peeling { placed = false }
+        if accepted != nil { _ = commitPlacement() }
         phase = .idle
         wave = 1
+        pulseID = nil
     }
 
     private func suspend() {

@@ -2,58 +2,128 @@ import SwiftUI
 
 struct PassportPage: View {
     let layout: PassportLayout
-    let placed: Bool
+    let collected: [Trip]
+    let waiting: Trip?
+    let sample: Bool
+    let finish: VinylFinish
     let lift: CGFloat
     let ready: Bool
     let wave: CGFloat
+    var pulseID: String? = nil
     let action: () -> Void
+    let replay: (Trip) -> Void
+    var exporting = false
 
-    private let codes = ["MX", "IS", "PT", "PE", "FR", "CR", "US", "MA", "CA", "GR",
-                         "JP", "BR", "ES", "GB", "BS", "DE", "IT", "CO", "NL"]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let navy = Color(hex: 0x10264A)
-    private let pink = Color(hex: 0xFF6FBB)
+    private let rust = Color(hex: 0xA34633)
     private var page: CGRect { layout.page }
     private var outline: RoundedRectangle { RoundedRectangle(cornerRadius: 14) }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             paper.position(x: page.midX, y: page.midY)
-            HStack {
-                Text("Countries")
-                    .font(.title2.bold()).fontDesign(.serif)
-                    .foregroundStyle(navy)
-                Spacer()
-                Text(Trip.samples.count, format: .number)
-                    .font(.title3.bold()).fontDesign(.rounded)
-                    .foregroundStyle(Color(hex: 0xA34633))
-                    .padding(4)
-                    .frame(width: layout.header * 0.95, height: layout.header * 0.81)
-                    .background {
-                        Ellipse().stroke(lineWidth: 1.3)
-                        Ellipse().stroke(lineWidth: 0.6).padding(2.5)
-                    }
-                    .foregroundStyle(Color(hex: 0xB5553F))
-                    .rotationEffect(.degrees(8))
-            }
-            .lineLimit(1).minimumScaleFactor(0.65)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(Trip.samples.count) countries")
-            .frame(width: max(1, page.width - 40), height: layout.header)
-            .overlay(alignment: .bottom) { Rectangle().fill(navy.opacity(0.24)).frame(height: 1) }
-            .position(x: page.midX, y: page.minY + layout.header / 2)
-            LandingRipple(progress: wave)
-                .frame(width: layout.width, height: layout.width * 617 / 526)
-                .position(layout.target)
-                .mask {
-                    outline.frame(width: page.width, height: page.height)
-                        .position(x: page.midX, y: page.midY)
+            header
+            if layout.count == 0 {
+                empty
+            } else {
+                collection
+                if let waiting { slot(waiting) }
+                if layout.single, let trip = waiting ?? collected.first {
+                    caption(trip)
                 }
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-            collection
-            if !placed { slot }
+            }
         }
+        .foregroundStyle(navy)
+    }
+
+    private var header: some View {
+        HStack(spacing: 8) {
+            Text("Stickers")
+                .font(.title2.bold()).fontDesign(.serif)
+                .layoutPriority(1)
+            Spacer(minLength: 0)
+            if !layout.single, let last = collected.last {
+                postmark(last, compact: true)
+            } else if sample {
+                Text("SAMPLE").font(.caption2.bold()).tracking(1.1)
+                    .foregroundStyle(navy.opacity(0.69))
+            }
+            Text(collected.count, format: .number)
+                .contentTransition(reduceMotion ? .identity : .numericText(value: Double(collected.count)))
+                .font(.title3.bold()).fontDesign(.rounded)
+                .monospacedDigit()
+                .foregroundStyle(rust).padding(4)
+                .frame(width: layout.header * 0.95, height: layout.header * 0.81)
+                .background {
+                    Ellipse().stroke(lineWidth: 1.3)
+                    Ellipse().stroke(lineWidth: 0.6).padding(2.5)
+                }
+                .foregroundStyle(rust)
+                .rotationEffect(.degrees(8))
+        }
+        .lineLimit(1).minimumScaleFactor(0.67)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityElement(children: .combine)
+        .frame(width: max(1, page.width - 40), height: layout.header)
+        .overlay(alignment: .bottom) { Rectangle().fill(navy.opacity(0.24)).frame(height: 1) }
+        .position(x: page.midX, y: page.minY + layout.header / 2)
+    }
+
+    private func postmark(_ trip: Trip, compact: Bool) -> some View {
+        Text("\(trip.id)  ·  \(trip.stampLabel)")
+            .textCase(.uppercase)
+            .font(compact ? .caption2.bold() : .subheadline.bold())
+            .fontDesign(.monospaced)
+            .lineLimit(1).minimumScaleFactor(0.65)
+            .padding(.horizontal, compact ? 6 : 12)
+            .padding(.vertical, compact ? 3 : 7)
+            .overlay {
+                RoundedRectangle(cornerRadius: 4).strokeBorder(lineWidth: 1.3)
+                RoundedRectangle(cornerRadius: 2).strokeBorder(lineWidth: 0.5).padding(2.5)
+            }
+            .foregroundStyle(rust)
+            .rotationEffect(.degrees(compact ? -3 : -5))
+            .id(trip.id)
+            .transition(reduceMotion ? .opacity : .scale(scale: 1.16).combined(with: .opacity))
+            .accessibilityLabel("\(trip.country) visited \(trip.stampLabel)")
+    }
+
+    private func caption(_ trip: Trip) -> some View {
+        VStack(spacing: layout.footer < 100 ? 6 : 12) {
+            Text("\(trip.city.name), \(trip.country)")
+                .font(.title2.bold()).fontDesign(.serif)
+                .lineLimit(1).minimumScaleFactor(0.59)
+            if collected.isEmpty {
+                Text(trip.stampLabel).font(.subheadline.weight(.medium))
+                    .foregroundStyle(navy.opacity(0.76))
+            } else {
+                postmark(trip, compact: layout.footer < 100)
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .frame(width: page.width - 40, height: layout.footer)
+        .position(x: page.midX, y: page.maxY - layout.footer / 2 - 8)
+    }
+
+    private var empty: some View {
+        VStack(spacing: 10) {
+            if page.height > 260 {
+                Image(systemName: "globe.americas")
+                    .font(.system(size: min(92, page.height * 0.2), weight: .thin))
+                    .foregroundStyle(rust)
+                    .accessibilityHidden(true)
+            }
+            Text("Your first sticker")
+                .font(.title2.bold()).fontDesign(.serif)
+            if page.height > 170 {
+                Text("Add a place you’ve been to and your sticker will be waiting here.")
+                    .font(.body).multilineTextAlignment(.center)
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .frame(width: max(1, min(270, page.width - 44)))
+        .position(x: page.midX, y: page.midY + layout.header / 2)
     }
 
     private var paper: some View {
@@ -82,47 +152,67 @@ struct PassportPage: View {
     }
 
     private var collection: some View {
-        let side = min(layout.cell.width * 0.92, layout.cell.height * 0.91)
-        return ZStack {
-            ForEach(codes.indices, id: \.self) { i in
-                Image("Vinyl-" + codes[i])
-                    .resizable().scaledToFit()
-                    .frame(width: side, height: side)
-                    .rotationEffect(.radians(0.057 * sin(Double(i) * 4.6)))
-                    .shadow(color: .black.opacity(0.3), radius: 2, y: 2)
-                    .position(layout.center(i))
+        ZStack {
+            ForEach(Array(collected.enumerated()), id: \.element.id) { index, trip in
+                let cut = VinylCut(trip.id)
+                let width = layout.stickerWidth(cut)
+                let last = index == collected.count - 1
+                let pressure: CGFloat = pulseID == trip.id ? max(0, 1 - 2 * wave) : 0
+                if last && !exporting && pulseID == trip.id {
+                    LandingRipple(artwork: trip.artwork, progress: wave)
+                        .frame(width: width, height: width * cut.aspect)
+                        .position(layout.center(index))
+                        .mask {
+                            outline.frame(width: page.width, height: page.height)
+                                .position(x: page.midX, y: page.midY)
+                        }
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+                CollectedVinyl(trip: trip, width: width, finish: finish, replay: replay)
+                    .scaleEffect(x: 1 + 0.055 * pressure, y: 1 - 0.03 * pressure)
+                    .rotationEffect(.radians(layout.single || last ? 0 : 0.049 * sin(Double(index) * 4.6)))
+                    .position(layout.center(index))
+                    .transition(.identity)
             }
         }
-        .opacity(1 - Double(lift) * 0.49)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(placed ? "20 country stickers including Australia" : "19 country stickers")
+        .opacity(1 - Double(lift) * 0.47)
     }
 
-    private var slot: some View {
+    private func slot(_ trip: Trip) -> some View {
         Button(action: action) {
-            Text(layout.width < 57 ? "AU" : "Australia").font(.caption.bold())
-                .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                .foregroundStyle(Color(hex: 0x91264B))
-                .lineLimit(1).minimumScaleFactor(0.65)
-                .offset(y: layout.width * 0.18)
-                .frame(width: layout.width, height: layout.width * 617 / 526)
-                .background {
-                    AustraliaCut()
-                        .fill(Color(hex: ready ? 0xFFB6D7 : 0xFFE4EF))
-                        .stroke(Color(hex: 0xCD3A86),
-                                style: StrokeStyle(lineWidth: ready ? 2.3 : 1.35, dash: ready ? [] : [4, 3]))
-                        .shadow(color: pink.opacity(0.38 + Double(lift) * 0.3), radius: 9)
+            Image(trip.artwork).renderingMode(.template).resizable()
+                .foregroundStyle(Color(hex: ready ? 0xFFB6D7 : 0xF9D9E8))
+                .frame(width: layout.width, height: layout.width * layout.cut.aspect)
+                .shadow(color: Color(hex: 0xBE3076).opacity(0.75), radius: 1.2)
+                .shadow(color: Color(hex: 0xFF6FBB).opacity(0.3 + Double(lift) * 0.32), radius: 9)
+                .overlay {
+                    VStack(spacing: 5) {
+                        if layout.width > 95 {
+                            Image(systemName: ready ? "checkmark.circle.fill" : "hand.draw")
+                                .font(.title)
+                                .accessibilityHidden(true)
+                        }
+                        Text(layout.width < 58 ? trip.id : trip.country)
+                            .font(layout.width > 95 ? .headline : .caption.bold())
+                            .lineLimit(1).minimumScaleFactor(0.65)
+                    }
+                    .padding(.horizontal, 4)
+                    .foregroundStyle(Color(hex: 0x862645))
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    .offset(y: layout.width * 0.19)
                 }
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Stick Australia in the empty space")
+        .accessibilityLabel("Stick \(trip.country) in the empty space")
         .position(layout.target)
     }
 }
 
 private struct LandingRipple: View, Animatable {
+    let artwork: String
     var progress: CGFloat
 
     var animatableData: CGFloat {
@@ -131,11 +221,13 @@ private struct LandingRipple: View, Animatable {
     }
 
     var body: some View {
-        AustraliaCut()
-            .stroke(Color(hex: 0xF32189), lineWidth: 2)
-            .shadow(color: Color(hex: 0xFF6FBB), radius: 7)
-            .scaleEffect(0.96 + progress * 0.56)
-            .opacity(progress > 0 ? 1 - Double(progress) : 0)
+        if progress < 1 {
+            Image(artwork).renderingMode(.template).resizable()
+                .foregroundStyle(Color(hex: 0xFF6FBB))
+                .shadow(color: Color(hex: 0xE92379), radius: 6)
+                .scaleEffect(0.96 + progress * 0.38)
+                .opacity(progress > 0 ? (1 - Double(progress)) * 0.6 : 0)
+        }
     }
 }
 
@@ -175,32 +267,5 @@ struct PaperMarks: View {
         }
         .clipped()
         .accessibilityHidden(true)
-    }
-}
-
-
-/// A simplified die line shared by the backing, the slot and the press wave.
-/// Coordinates are fractions of the supplied Australian sticker.
-struct AustraliaCut: Shape {
-    nonisolated func path(in rect: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: 0.42, y: 0.05))
-        p.addQuadCurve(to: CGPoint(x: 0.48, y: 0), control: CGPoint(x: 0.43, y: 0))
-        p.addLine(to: CGPoint(x: 0.64, y: 0.01))
-        p.addQuadCurve(to: CGPoint(x: 0.79, y: 0.09), control: CGPoint(x: 0.67, y: 0.06))
-        p.addCurve(to: CGPoint(x: 0.96, y: 0.38), control1: CGPoint(x: 0.93, y: 0.12),
-                   control2: CGPoint(x: 1.01, y: 0.23))
-        p.addCurve(to: CGPoint(x: 0.99, y: 0.91), control1: CGPoint(x: 0.92, y: 0.53),
-                   control2: CGPoint(x: 1, y: 0.59))
-        p.addQuadCurve(to: CGPoint(x: 0.91, y: 1), control: CGPoint(x: 1, y: 1))
-        p.addLine(to: CGPoint(x: 0.08, y: 0.98))
-        p.addQuadCurve(to: CGPoint(x: 0, y: 0.9), control: CGPoint(x: 0, y: 0.98))
-        p.addLine(to: CGPoint(x: 0.03, y: 0.65))
-        p.addCurve(to: CGPoint(x: 0.26, y: 0.44), control1: CGPoint(x: 0, y: 0.55),
-                   control2: CGPoint(x: 0.17, y: 0.54))
-        p.addLine(to: CGPoint(x: 0.43, y: 0.29))
-        p.closeSubpath()
-        return p.applying(CGAffineTransform(translationX: rect.minX, y: rect.minY)
-            .scaledBy(x: rect.width, y: rect.height))
     }
 }
