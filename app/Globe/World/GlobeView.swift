@@ -51,9 +51,10 @@ struct GlobeView: View {
     @State private var streetReady = false
     @State private var streetFailed = false
 
-    private var arriving: Bool {
-        director.phase == .approach || director.phase == .ink || director.phase == .lift
-    }
+    // TabView can still display Map for several frames after selecting
+    // Passport. Hold the same header until the arrival is dismissed.
+    private var arriving: Bool { director.destination != nil }
+    private var displayedTrip: Trip? { director.destination ?? focus }
 
     private var home: GlobePose {
         .home(facing: SampleHistory.shared.isPersonal && !stress ? Trip.visits.first?.city : nil)
@@ -89,39 +90,39 @@ struct GlobeView: View {
 
     private var journalMap: some View {
         surface
-        .onChange(of: Trip.samples, initial: true) {
-            index = OrbitIndex(trips: Trip.samples)
-            if let focus, !index.places.contains(where: { $0.id == focus.visitID }) {
-                self.focus = nil
-                stopMoving()
-                pose = home
-            }
-        }
-        .onChange(of: director.phase) {
-            if director.phase == .idle, approachID != nil {
-                approachID = nil
-                stopMoving()
-            }
-        }
-        .onChange(of: obscured) {
-            if obscured { stopMoving() } else { followSelection() }
-        }
-        .onChange(of: scenePhase) {
-            if scenePhase == .background {
-                stopMoving()
-                cancelArrival()
-            }
-        }
-        .confirmationDialog("Choose a city", isPresented: Binding(
-            get: { !choices.isEmpty }, set: { if !$0 { choices = [] } }
-        ), titleVisibility: .visible) {
-            ForEach(choices) { place in
-                Button("\(place.city.name), \(place.trip.country)") {
-                    showTrip(place.trip.focusing(place.city))
+            .onChange(of: Trip.samples, initial: true) {
+                index = OrbitIndex(trips: Trip.samples)
+                if let focus, !index.places.contains(where: { $0.id == focus.visitID }) {
+                    self.focus = nil
+                    stopMoving()
+                    pose = home
                 }
             }
-        }
-        .task(id: stress) { await prepareGlobe() }
+            .onChange(of: director.phase) {
+                if director.phase == .idle, approachID != nil {
+                    approachID = nil
+                    stopMoving()
+                }
+            }
+            .onChange(of: obscured) {
+                if obscured { stopMoving() } else { followSelection() }
+            }
+            .onChange(of: scenePhase) {
+                if scenePhase == .background {
+                    stopMoving()
+                    cancelArrival()
+                }
+            }
+            .confirmationDialog("Choose a city", isPresented: Binding(
+                get: { !choices.isEmpty }, set: { if !$0 { choices = [] } }
+            ), titleVisibility: .visible) {
+                ForEach(choices) { place in
+                    Button("\(place.city.name), \(place.trip.country)") {
+                        showTrip(place.trip.focusing(place.city))
+                    }
+                }
+            }
+            .task(id: stress) { await prepareGlobe() }
     }
 
     private func prepareGlobe() async {
@@ -261,9 +262,9 @@ struct GlobeView: View {
                 .opacity(min(1, max(0, (frame.zoom - 1) * 2.3)))
                 .allowsHitTesting(false)
                 if ready && !stress && !empty {
-                    OrbitMarkers(index: index, pose: frame, size: size, selected: focus, activate: activate)
-                        .opacity(director.phase == .lift ? 0 : 1)
-                        .allowsHitTesting(director.phase != .lift)
+                    OrbitMarkers(index: index, pose: frame, size: size, selected: displayedTrip, activate: activate)
+                        .opacity(director.inTransit ? 0 : 1)
+                        .allowsHitTesting(!director.inTransit)
                 }
             }
         }
@@ -276,6 +277,7 @@ struct GlobeView: View {
     }
 
     private func controls(for scene: GlobeScene, size: CGSize) -> some View {
+        let focus = displayedTrip
         let landscape = size.width > size.height * 1.25
         let compact = landscape || size.height < 550
         let edge = max(115, (size.width - OrbitLens.radius(size) * 2) / 2 - 22)
@@ -374,7 +376,7 @@ struct GlobeView: View {
                 }
                 .accessibilityLabel("Sample trips. Switch journal")
             }
-            if focus == nil && !empty { Spacer(minLength: 0) }
+            if displayedTrip == nil && !empty { Spacer(minLength: 0) }
             if !arriving { globeMenu }
         }
         .buttonStyle(.glass)

@@ -58,6 +58,7 @@ struct InteractionChecks {
         let director = ArrivalDirector()
         var openings = 0
         director.start(japan)
+        precondition(director.destination == japan)
         director.arrived()
         director.choreograph(reduced: false) { openings += 1 }
         let interrupted = director.journey
@@ -84,7 +85,9 @@ struct InteractionChecks {
         }
         await director.journey?.value
         precondition(openings == 2 && director.phase == .book && !director.inTransit)
+        precondition(director.destination == japan)
         director.cancel()
+        precondition(director.destination == nil)
         print("Verified arrival, interruption, direct placement and Reduce Motion")
     }
 
