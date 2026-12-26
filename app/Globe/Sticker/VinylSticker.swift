@@ -19,9 +19,12 @@ struct VinylSticker: View, Animatable {
     var body: some View {
         GeometryReader { geometry in
             let size = geometry.size
-            let depth = size.width * curl
-            let radius = max(0.5, depth * 0.09)
-            let sticker = Image("Australia")
+            // Keep the roll on the sun above the lettering. The furthest
+            // opaque edge is 0.567 widths from the centre on this diagonal.
+            let length = 0.218 * sqrt(max(0, curl)) * size.width
+            let depth = 0.567 * size.width - length
+            let radius = max(0.5, length * 0.2)
+            let sticker = Image("Vinyl-AU")
             if curl < 0.01 {
                 sticker.resizable()
             } else if method == .shader {
@@ -33,13 +36,13 @@ struct VinylSticker: View, Animatable {
                 Canvas { context, bounds in
                     let artwork = context.resolve(sticker)
                     let rect = CGRect(origin: .zero, size: bounds)
-                    let inset = depth / sqrt(2)
-                    let origin = CGPoint(x: bounds.width - inset, y: inset)
+                    let origin = CGPoint(x: bounds.width / 2 + 0.8660254 * depth,
+                                         y: bounds.height / 2 - 0.5 * depth)
                     let span = bounds.width + bounds.height
 
                     // Work in coordinates normal to the diagonal crease.
                     context.translateBy(x: origin.x, y: origin.y)
-                    context.rotate(by: .degrees(-45))
+                    context.rotate(by: .degrees(-30))
 
                     // Draw one quad of the strip mesh. Reversing the projected
                     // endpoints flips the texture as the paper turns over.
@@ -52,7 +55,7 @@ struct VinylSticker: View, Animatable {
                         piece.translateBy(x: left, y: 0)
                         piece.scaleBy(x: (right - left) / (end - start), y: 1)
                         piece.translateBy(x: -start, y: 0)
-                        piece.rotate(by: .degrees(45))
+                        piece.rotate(by: .degrees(30))
                         piece.translateBy(x: -origin.x, y: -origin.y)
                         var texture = artwork
                         if rear { texture.shading = .color(Color(hex: 0xF7F5F0)) }
