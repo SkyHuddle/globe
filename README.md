@@ -4,7 +4,7 @@ The plan, research and designs for an iPhone travel app: add the places you have
 
 "Globe" is a working name for this repository. The app's name is not decided.
 
-**Status:** [Stage 1 prototype](app/README.md). The globe and one peeling sticker are ready for build checks. Real iPhone testing and owner approval are pending. See [open questions](OPEN_QUESTIONS.md).
+**Status:** [Stage 1 prototype](app/README.md). Explore Orbit, Places, Night Flight and a peelable Australia sticker in the sample passport. Real iPhone testing and owner approval are pending. See [open questions](OPEN_QUESTIONS.md).
 
 ## Start here
 

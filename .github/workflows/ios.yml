@@ -27,6 +27,8 @@ jobs:
         with:
           sparse-checkout: app
           persist-credentials: false
+      - name: Validate offline samples and sticker assets
+        run: python3 app/Tools/check_samples.py
       - name: Check Metal compiler
         run: |
           if ! xcrun metal --version; then
