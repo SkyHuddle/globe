@@ -81,16 +81,16 @@ final class GlobeScene {
         let yaw = simd_quatf(angle: -Float(longitude) * .pi / 180, axis: [0, 1, 0])
         let rotation = pitch * yaw
         earth.orientation = rotation
-        updatePins(rotation: rotation, zoom: Float(zoom))
+        if pinInstances != nil { updatePins(rotation: rotation, zoom: Float(zoom)) }
 
         // A camera 12 radii away gives a nearly orthographic view. Zoom by
         // changing the lens so the back of the globe stays behind the horizon.
-        let diameter = max(1, min(size.width, size.height) * 0.945 * zoom)
-        let slope = Float(size.height / diameter) / sqrt(Float(12 * 12 - 1))
+        let diameter = 2 * OrbitLens.radius(size) * zoom
+        let slope = Float(max(1, size.height) / diameter / OrbitLens.tangent)
         let fov = 2 * atan(slope) * 180 / Float.pi
         guard fov != previousFOV else { return }
         previousFOV = fov
-        camera.position = [0, 0, 12]
+        camera.position = [0, 0, Float(OrbitLens.distance)]
         camera.components.set(PerspectiveCameraComponent(
             near: 9, far: 15, fieldOfViewInDegrees: fov, fieldOfViewOrientation: .vertical
         ))
@@ -119,6 +119,10 @@ final class GlobeScene {
 
         let ocean = ModelEntity(mesh: try Surface.sphere(), materials: [material])
         earth.addChild(ocean)
+        // The Orbit atlas already contains the complete coast and ink.
+        // Reserve the 308 separate meshes and the instance buffer for the
+        // load test. Drawing the same atlas twice introduces coastal seams.
+        guard stress else { return }
         let metadata = try JSONDecoder().decode(
             [GlobeRegion].self, from: Data(contentsOf: resource("Regions", "json"))
         )
@@ -151,7 +155,6 @@ final class GlobeScene {
         }
         regionCount = metadata.count
         stateCount = metadata.filter { $0.code.hasPrefix("US-") && $0.code != "US-DC" }.count
-        guard stress else { return }
         let pins = try JSONDecoder().decode(
             [GlobePin].self, from: Data(contentsOf: resource("Pins", "json"))
         )
