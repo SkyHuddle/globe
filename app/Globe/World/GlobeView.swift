@@ -93,7 +93,7 @@ struct GlobeView: View {
                 // from Places, after the initial frame is ready for capture.
                 if UserDefaults.standard.bool(forKey: "previewOrbit"),
                    let trip = Trip.samples.first(where: { $0.id == "JP" }) {
-                    try await Task.sleep(for: .seconds(2))
+                    try await Task.sleep(for: .seconds(4))
                     showTrip(trip, preserveZoom: false)
                     try await Task.sleep(for: .seconds(3))
                     reset()

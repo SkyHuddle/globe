@@ -72,6 +72,15 @@ struct NightFlightView: View {
         .background(Color(hex: 0x060E24).ignoresSafeArea())
         .foregroundStyle(.white)
         .onAppear { select(current) }
+        #if targetEnvironment(simulator)
+        // Also capture a warm replay. On a hosted Mac, initial shader
+        // compilation can consume most of the first flight.
+        .task {
+            guard UserDefaults.standard.bool(forKey: "previewMotion") else { return }
+            try? await Task.sleep(for: .seconds(4))
+            if !Task.isCancelled { select(current) }
+        }
+        #endif
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { flight = nil }
         }

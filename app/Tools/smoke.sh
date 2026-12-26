@@ -14,7 +14,7 @@ mkdir -p launch
 for tab in passport places night map cover placed peel orbit; do
     flags=(-startTab "$tab" -showNightFlight NO)
     case "$tab" in
-        night) flags=(-startTab places -showNightFlight YES) ;;
+        night) flags=(-startTab places -showNightFlight YES -previewMotion YES) ;;
         cover) flags=(-startTab passport -showCover YES) ;;
         placed) flags=(-startTab passport -stickerPlaced YES) ;;
         peel) flags=(-startTab passport -previewMotion YES) ;;
@@ -33,11 +33,11 @@ for tab in passport places night map cover placed peel orbit; do
     pid=${result##*: }
     case "$tab" in
         map) sleep 22 ;;
-        orbit) sleep 16 ;;
+        orbit) sleep 22 ;;
         night)
             sleep 3
             xcrun simctl io "$device" screenshot launch/departure.png
-            sleep 9 ;;
+            sleep 16 ;;
         *) sleep 12 ;;
     esac
     if [[ -n "$recorder" ]] && kill -0 "$recorder" 2>/dev/null; then
