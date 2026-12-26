@@ -11,13 +11,22 @@ print(next((d for d in phones if d["name"] == "iPhone 17"), phones[0])["udid"])
 xcrun simctl bootstatus "$device" -b
 xcrun simctl install "$device" "$1"
 mkdir -p launch
-for tab in passport places night map cover placed; do
+for tab in passport places night map cover placed peel; do
     flags=(-startTab "$tab" -showNightFlight NO)
     case "$tab" in
         night) flags=(-startTab places -showNightFlight YES) ;;
         cover) flags=(-startTab passport -showCover YES) ;;
         placed) flags=(-startTab passport -stickerPlaced YES) ;;
+        peel) flags=(-startTab passport -previewMotion YES) ;;
     esac
+    # Optional real-time footage for motion review. Video support depends
+    # on the host. The launch and still image checks remain mandatory.
+    recorder=""
+    if [[ $tab == night || $tab == peel ]]; then
+        xcrun simctl io "$device" recordVideo --codec=h264 "launch/$tab.mp4" &
+        recorder=$!
+        sleep 1
+    fi
     result=$(xcrun simctl launch --terminate-running-process "$device" com.example.GlobeProof "${flags[@]}")
     echo "$tab $result"
     pid=${result##*: }
@@ -29,6 +38,10 @@ for tab in passport places night map cover placed; do
             sleep 9 ;;
         *) sleep 12 ;;
     esac
+    if [[ -n "$recorder" ]] && kill -0 "$recorder" 2>/dev/null; then
+        kill -INT "$recorder" || true
+        wait "$recorder" || echo "Simulator video capture unavailable"
+    fi
     xcrun simctl io "$device" screenshot "launch/$tab.png"
     if ! kill -0 "$pid"; then
         echo "::error::App exited while launching $tab"

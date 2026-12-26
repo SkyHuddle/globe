@@ -92,6 +92,12 @@ struct StickerView: View {
                 let id = operation
                 try? await Task.sleep(for: .milliseconds(540))
                 if !Task.isCancelled && id == operation && !open { turnCover() }
+                #if targetEnvironment(simulator)
+                if UserDefaults.standard.bool(forKey: "previewMotion") {
+                    try? await Task.sleep(for: .seconds(2))
+                    if !Task.isCancelled { place() }
+                }
+                #endif
             }
         }
         .onDisappear { suspend() }
