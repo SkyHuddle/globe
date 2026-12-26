@@ -69,12 +69,24 @@ private struct Surface {
 final class GlobeScene {
     let earth = Entity()
     let camera = Entity()
+    var warmup: EventSubscription?
     private(set) var regionCount = 0
     private(set) var stateCount = 0
     private(set) var pinCount = 0
     private var pinInstances: LowLevelInstanceData?
     private var pinDirections = [SIMD3<Float>]()
     private var previousFOV: Float = 0
+    private var terrain: ModelEntity?
+    private var inkMaterial: CustomMaterial?
+
+    // Only a new journal mask or an active ink frame changes this material.
+    // Drag, spin and pinch update the camera without rebinding textures.
+    func apply(_ ink: SIMD4<Float>) {
+        guard var material = inkMaterial, material.custom.value != ink else { return }
+        material.custom.value = ink
+        terrain?.model?.materials = [material]
+        inkMaterial = material
+    }
 
     func point(at latitude: CGFloat, longitude: CGFloat, zoom: CGFloat, size: CGSize) {
         let pitch = simd_quatf(angle: Float(latitude) * .pi / 180, axis: [1, 0, 0])
@@ -104,24 +116,28 @@ final class GlobeScene {
     }
 
     func load(stress: Bool) async throws {
-        let texture = try await TextureResource(contentsOf: resource(stress ? "Earth" : "Orbit", "jpg"),
+        let texture = try await TextureResource(contentsOf: resource(stress ? "Earth" : "OrbitLand", "jpg"),
                                                 options: .init(semantic: .color))
-        let material: any RealityKit.Material
-        if let library = MTLCreateSystemDefaultDevice()?.makeDefaultLibrary(),
-           var surface = try? CustomMaterial(
-                surfaceShader: .init(named: "worldSurface", in: library), lightingModel: .unlit
-           ) {
-            surface.custom.texture = .init(texture)
-            material = surface
-        } else {
-            material = UnlitMaterial(texture: texture)
+        guard let library = MTLCreateSystemDefaultDevice()?.makeDefaultLibrary() else {
+            throw CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: "default.metallib"])
         }
-
+        var material = try CustomMaterial(
+            surfaceShader: .init(named: "worldSurface", in: library), lightingModel: .unlit
+        )
+        material.baseColor = .init(tint: .white, texture: .init(texture))
+        material.custom.value = .zero
+        if !stress {
+            let ids = try await TextureResource(contentsOf: resource("OrbitIDs", "png"),
+                                                options: .init(semantic: .raw))
+            material.custom.texture = .init(ids)
+            inkMaterial = material
+        }
+        try Task.checkCancellation()
         let ocean = ModelEntity(mesh: try Surface.sphere(), materials: [material])
+        terrain = ocean
         earth.addChild(ocean)
-        // The Orbit atlas already contains the complete coast and ink.
-        // Reserve the 308 separate meshes and the instance buffer for the
-        // load test. Drawing the same atlas twice introduces coastal seams.
+        // The single sphere already includes coast, relief and outlines.
+        // Only the inspection workload draws the 308 individual regions.
         guard stress else { return }
         let metadata = try JSONDecoder().decode(
             [GlobeRegion].self, from: Data(contentsOf: resource("Regions", "json"))

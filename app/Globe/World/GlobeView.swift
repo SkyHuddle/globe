@@ -21,10 +21,14 @@ struct GlobeView: View {
     let placed: Bool
     let openPassport: () -> Void
     let openMemories: (Trip) -> Void
+    let addPlace: () -> Void
 
+    @Environment(ArrivalDirector.self) private var director
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var contrast
     @State private var scene: GlobeScene?
+    @State private var ready = false
+    @State private var approachID: String?
     @State private var failure: String?
     @State private var pose = GlobePose()
     @State private var startDrag: GlobePose?
@@ -44,16 +48,23 @@ struct GlobeView: View {
     @State private var streetReady = false
     @State private var streetFailed = false
 
+    private var arriving: Bool {
+        director.phase == .approach || director.phase == .ink || director.phase == .lift
+    }
+
+    private var empty: Bool { !stress && Trip.samples.isEmpty }
+
     var body: some View {
         GeometryReader { proxy in
             ZStack {
                 Color(hex: 0x070E1E).ignoresSafeArea()
                 if let scene {
                     world(scene, size: proxy.size)
-                        .allowsHitTesting(!streets).accessibilityHidden(streets)
+                        .allowsHitTesting(ready && !streets).accessibilityHidden(!ready || streets)
+                    if !ready { ProgressView("Preparing the globe…") }
                     if streets {
                         streetOverlay
-                    } else {
+                    } else if ready {
                         controls(for: scene, size: proxy.size)
                     }
                 } else if let failure {
@@ -67,7 +78,17 @@ struct GlobeView: View {
         .foregroundStyle(.white)
         .preferredColorScheme(.dark)
         .sensoryFeedback(.impact(weight: .light), trigger: arrived)
-        .onChange(of: Trip.cityCount, initial: true) { index = OrbitIndex(trips: Trip.samples) }
+        .onChange(of: Trip.samples, initial: true) {
+            index = OrbitIndex(trips: Trip.samples)
+            if let focus, !index.places.contains(where: { $0.id == focus.visitID }) {
+                self.focus = nil
+                stopMoving()
+                pose = GlobePose()
+            }
+        }
+        .onChange(of: director.phase) {
+            if director.phase == .idle { approachID = nil }
+        }
         .confirmationDialog("Choose a city", isPresented: Binding(
             get: { !choices.isEmpty }, set: { if !$0 { choices = [] } }
         ), titleVisibility: .visible) {
@@ -80,6 +101,7 @@ struct GlobeView: View {
         .task(id: stress) {
             guard scene == nil else { return }
             guard MTLCreateSystemDefaultDevice() != nil else {
+                cancelArrival()
                 failure = "This device needs Metal to draw the globe."
                 return
             }
@@ -100,7 +122,10 @@ struct GlobeView: View {
                 }
                 #endif
             } catch {
-                if !Task.isCancelled { failure = error.localizedDescription }
+                if !Task.isCancelled {
+                    failure = error.localizedDescription
+                    cancelArrival()
+                }
             }
         }
         .task(id: flight?.began) {
@@ -108,20 +133,15 @@ struct GlobeView: View {
             try? await Task.sleep(for: .seconds(flight.duration))
             guard !Task.isCancelled, flight.began == self.flight?.began else { return }
             self.flight = nil
-            if !flight.coast && focus != nil { arrived += 1 }
+            if !flight.coast && focus != nil { finishApproach() }
         }
-        .onChange(of: site, initial: true) {
-            if let site {
-                if stress { toggleStress() }
-                streets = false
-                showTrip(site, preserveZoom: false)
-                self.site = nil
-            }
-        }
+        .onChange(of: site, initial: true) { followSelection() }
+        .onChange(of: ready) { if ready { followSelection() } }
         .onChange(of: reduceMotion) {
             if reduceMotion {
                 if spinningSince != nil { stopMoving() }
                 flight = nil
+                if approachID != nil { finishApproach() }
             }
         }
         .onChange(of: dragging) {
@@ -134,6 +154,7 @@ struct GlobeView: View {
             if !magnifying { startZoom = nil }
         }
         .onDisappear {
+            if director.phase == .approach || director.phase == .ink { cancelArrival() }
             if flight?.coast == true || spinningSince != nil { stopMoving() }
             flight = nil
             startDrag = nil
@@ -142,12 +163,52 @@ struct GlobeView: View {
         }
     }
 
+    private func followSelection() {
+        guard let site else { return }
+        if stress {
+            toggleStress()
+            return
+        }
+        guard ready else { return }
+        if arriving && director.destination?.visitID != site.visitID { cancelArrival() }
+        approachID = director.phase == .approach ? site.visitID : nil
+        streets = false
+        showTrip(site, preserveZoom: false)
+        self.site = nil
+    }
+
+    private func finishApproach() {
+        guard let focus else { return }
+        if approachID == focus.visitID, director.phase == .approach,
+           director.destination?.visitID == focus.visitID {
+            approachID = nil
+            director.arrived()
+        } else if !reduceMotion && !arriving {
+            arrived += 1
+        }
+    }
+
+    private func cancelArrival() {
+        guard arriving else { return }
+        approachID = nil
+        director.cancel()
+    }
+
+    private func inks(at date: Date, zoom: CGFloat) -> SIMD4<Float> {
+        let painting = director.phase == .ink
+        let target = (director.phase == .approach || painting) ? director.destination?.id : nil
+        let elapsed = date.timeIntervalSince(director.started)
+        let progress = reduceMotion ? 1.0 : (painting ? elapsed / 0.90 : 0)
+        return OrbitInk.parameters(mask: index.mask, target: target, progress: progress, zoom: zoom)
+    }
+
     private func world(_ scene: GlobeScene, size: CGSize) -> some View {
-        TimelineView(.animation(paused: spinningSince == nil && flight == nil)) { timeline in
+        let painting = director.phase == .ink && !reduceMotion
+        return TimelineView(.animation(paused: spinningSince == nil && flight == nil && !painting)) { timeline in
             let frame = current(at: timeline.date)
             let radius = OrbitLens.radius(size)
             ZStack {
-                if contrast != .increased && frame.zoom < 1.45 {
+                if ready && contrast != .increased && frame.zoom < 1.45 {
                     RadialGradient(stops: [
                         .init(color: Color(hex: 0x338DF9), location: 0),
                         .init(color: Color(hex: 0x1C4C88), location: 0.29),
@@ -156,7 +217,10 @@ struct GlobeView: View {
                     .opacity(min(1, (1.45 - frame.zoom) / 0.4))
                     .allowsHitTesting(false)
                 }
-                WorldRenderer(scene: scene, size: size, pose: frame)
+                WorldRenderer(scene: scene, size: size, pose: frame, ink: inks(at: timeline.date, zoom: frame.zoom)) {
+                    guard self.scene === scene, !ready else { return }
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.20)) { ready = true }
+                }
                     .frame(width: size.width, height: size.height)
                     .accessibilityHidden(true)
                 LinearGradient(stops: [
@@ -167,8 +231,10 @@ struct GlobeView: View {
                 ], startPoint: .top, endPoint: .bottom)
                 .opacity(min(1, max(0, (frame.zoom - 1) * 2.3)))
                 .allowsHitTesting(false)
-                if !stress {
+                if ready && !stress && !empty {
                     OrbitMarkers(index: index, pose: frame, size: size, selected: focus, activate: activate)
+                        .opacity(director.phase == .lift ? 0 : 1)
+                        .allowsHitTesting(director.phase != .lift)
                 }
             }
         }
@@ -186,13 +252,25 @@ struct GlobeView: View {
         let edge = max(115, (size.width - OrbitLens.radius(size) * 2) / 2 - 22)
         return VStack(spacing: compact ? 4 : 8) {
             HStack(alignment: .top, spacing: 8) {
-                if let focus {
+                if empty {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Your world").font(.largeTitle.bold()).tracking(-1)
+                        Text("Add a city to colour your map.")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+                } else if let focus {
                     HStack(spacing: 13) {
                         Button(action: reset) {
                             Image(systemName: "chevron.left").frame(width: 26, height: 32)
                         }
                         .buttonStyle(.glass).accessibilityLabel("Back to world")
-                        Text(focus.country).font(.title.bold()).lineLimit(1).minimumScaleFactor(0.6)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(focus.country).font(.title.bold())
+                            if arriving { Text(focus.stampLabel).font(.subheadline).foregroundStyle(.secondary) }
+                        }
+                        .lineLimit(1).minimumScaleFactor(0.6)
                         Spacer(minLength: 0)
                     }
                     .transition(.opacity)
@@ -200,25 +278,29 @@ struct GlobeView: View {
                     let layout = landscape ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 0))
                     layout {
                         count(stress ? scene.regionCount : Trip.samples.count,
-                              stress ? "Shapes" : "Countries", compact)
+                              stress ? "Shapes" : (Trip.samples.count == 1 ? "Country" : "Countries"), compact)
+                        if stress || Trip.samples.contains(where: { $0.id == "US" }) {
+                            if !landscape { Divider().frame(height: compact ? 26 : 42) }
+                            count(stress ? scene.stateCount : Trip.stateCount,
+                                  !stress && Trip.stateCount == 1 ? "US state" : "US states", compact)
+                        }
                         if !landscape { Divider().frame(height: compact ? 26 : 42) }
-                        count(stress ? scene.stateCount : Trip.stateCount, "US states", compact)
-                        if !landscape { Divider().frame(height: compact ? 26 : 42) }
-                        count(stress ? scene.pinCount : Trip.cityCount, stress ? "Pins" : "Cities", compact)
+                        count(stress ? scene.pinCount : Trip.cityCount,
+                              stress ? "Pins" : (Trip.cityCount == 1 ? "City" : "Cities"), compact)
                     }
                     .frame(maxWidth: landscape ? edge : .infinity)
                     .transition(.opacity)
                 }
-                if landscape || focus != nil {
+                if landscape || focus != nil || empty {
                     Spacer(minLength: 0)
                     mapActions
                 }
             }
-            if !landscape && focus == nil { mapActions }
+            if !landscape && focus == nil && !empty { mapActions }
             Spacer(minLength: 0)
-            if !stress {
+            if !stress && !arriving {
                 tripCard(focus, compact: compact)
-                    .id(focus?.city.name ?? "Australia sticker")
+                    .id(focus?.visitID ?? SampleHistory.shared.pending.first?.id ?? "Journal")
                     .transition(.opacity.combined(with: .scale(scale: reduceMotion ? 1 : 0.96)))
                     .frame(maxWidth: landscape ? max(239, edge) : 450)
                     .frame(maxWidth: .infinity, alignment: landscape ? .trailing : .center)
@@ -238,14 +320,17 @@ struct GlobeView: View {
                 Button(action: reset) { Image(systemName: "globe").frame(width: 24, height: 32) }
                     .accessibilityLabel("Show world")
             }
-            if focus == nil { Spacer(minLength: 0) }
-            globeMenu
+            if focus == nil && !empty { Spacer(minLength: 0) }
+            if !arriving { globeMenu }
         }
         .buttonStyle(.glass)
     }
 
     private var globeMenu: some View {
         Menu {
+            Button(SampleHistory.shared.isPersonal ? "Explore sample trips" : "My journal", systemImage: "book") {
+                SampleHistory.shared.switchBook()
+            }
             Button("Show world", systemImage: "globe", action: reset)
             Button(spinningSince == nil ? "Spin" : "Pause",
                    systemImage: spinningSince == nil ? "play.fill" : "pause.fill") {
@@ -256,7 +341,7 @@ struct GlobeView: View {
                     spinningSince = .now
                 }
             }
-            if let trip = focus ?? Trip.samples.first(where: { $0.id == "PT" }) {
+            if let trip = focus ?? Trip.samples.first(where: { $0.id == "PT" }) ?? Trip.samples.first {
                 Button("Night Flight", systemImage: "airplane") { openMemories(trip) }
             }
             Button("See streets in Paris", systemImage: "map") {
@@ -285,25 +370,40 @@ struct GlobeView: View {
     }
 
     private func tripCard(_ trip: Trip?, compact: Bool) -> some View {
-        Button {
-            if let trip { openMemories(trip) } else { openPassport() }
+        let pending = placed ? nil : SampleHistory.shared.pending.first
+        let artwork = trip ?? pending ?? SampleHistory.shared.collected.last ?? Trip.samples.first
+        return Button {
+            if empty { addPlace() }
+            else if let trip { openMemories(trip) }
+            else { openPassport() }
         } label: {
             HStack(spacing: compact ? 6 : 12) {
-                Image(trip?.artwork ?? "Vinyl-AU")
-                    .resizable().scaledToFit().frame(width: compact ? 44 : 68, height: compact ? 44 : 68)
-                    .rotationEffect(.degrees(-8))
-                    .shadow(color: .black.opacity(0.4), radius: 3, y: 2)
-                    .accessibilityHidden(true)
+                if let artwork {
+                    Image(artwork.artwork)
+                        .resizable().scaledToFit().frame(width: compact ? 44 : 68, height: compact ? 44 : 68)
+                        .rotationEffect(.degrees(-8))
+                        .shadow(color: .black.opacity(0.4), radius: 3, y: 2)
+                        .accessibilityHidden(true)
+                } else {
+                    Image(systemName: "mappin.and.ellipse")
+                        .font(.title2.bold()).foregroundStyle(Color(hex: 0xB0DAFF))
+                        .frame(width: compact ? 40 : 56, height: compact ? 40 : 62)
+                        .accessibilityHidden(true)
+                }
                 VStack(alignment: .leading, spacing: 5) {
                     if let trip {
                         Text(trip.country).font(.title2.bold())
-                        Text("\(trip.city.name)  ·  \(trip.dateLabel)")
+                        Text("\(trip.city.name)  ·  \(trip.stampLabel)")
                             .font(.subheadline).foregroundStyle(Color(hex: 0xCCDAEE))
+                    } else if empty {
+                        Text("Add your first city").font(.title3.bold())
+                        Text("\(Trip.catalog.count) illustrated countries").font(.subheadline)
+                            .foregroundStyle(Color(hex: 0xCCDAEE))
                     } else {
-                        Text(placed ? "STICKER COLLECTED" : "NEW STICKER")
+                        Text(pending == nil ? "STICKERS" : "NEW STICKER")
                             .font(.caption2.bold()).tracking(1.25)
                             .foregroundStyle(Color(hex: 0xFF92C9))
-                        Text(placed ? "See your passport" : "Stick in Australia").font(.title3.bold())
+                        Text(pending.map { "Stick in " + $0.country } ?? "See your passport").font(.title3.bold())
                     }
                 }
                 .lineLimit(1).minimumScaleFactor(0.63)
@@ -320,8 +420,8 @@ struct GlobeView: View {
                         in: RoundedRectangle(cornerRadius: 26))
             .overlay(RoundedRectangle(cornerRadius: 26).stroke(.white.opacity(0.22)))
         }
-        .buttonStyle(.plain)
-        .accessibilityHint(trip == nil ? "Opens Passport" : "Plays this trip in Night Flight")
+        .buttonStyle(TravelPress())
+        .accessibilityHint(empty ? "Choose a city and visit date" : (trip == nil ? "Opens Passport" : "Plays this trip in Night Flight"))
         .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
     }
 
@@ -361,6 +461,7 @@ struct GlobeView: View {
         stopMoving()
         pose = GlobePose()
         focus = nil
+        ready = false
         scene = nil
         failure = nil
         stress.toggle()
@@ -371,12 +472,14 @@ struct GlobeView: View {
     }
 
     private func reset() {
+        cancelArrival()
         withAnimation(cardAnimation) { focus = nil }
         show(GlobePose())
     }
 
     private func activate(_ places: [OrbitPlace], selected: Bool) {
         guard let place = places.first else { return }
+        cancelArrival()
         stopMoving()
         if places.count == 1 {
             showTrip(place.trip.focusing(place.city))
@@ -396,12 +499,13 @@ struct GlobeView: View {
         withAnimation(cardAnimation) { focus = trip }
         let zoom: CGFloat = switch trip.id {
         case "PT", "NL", "CR", "BS": 11
+        case "JP": 6.2
         case "US", "CA", "AU", "BR": 3.7
         default: 5.4
         }
         show(.init(latitude: CGFloat(trip.city.latitude), longitude: CGFloat(trip.city.longitude),
                    zoom: preserveZoom ? max(zoom, current(at: .now).zoom) : zoom))
-        if reduceMotion { arrived += 1 }
+        if reduceMotion { finishApproach() }
     }
 
     private func show(_ destination: GlobePose, coast: Bool = false) {
@@ -418,6 +522,7 @@ struct GlobeView: View {
             .onChanged { event in
                 guard !ignoreDrag, startZoom == nil else { return }
                 if startDrag == nil {
+                    cancelArrival()
                     stopMoving()
                     startDrag = pose
                     if focus != nil { withAnimation(cardAnimation) { focus = nil } }
@@ -447,6 +552,7 @@ struct GlobeView: View {
             .updating($magnifying) { _, state, _ in state = true }
             .onChanged { event in
                 if startZoom == nil {
+                    cancelArrival()
                     stopMoving()
                     startZoom = pose
                     startDrag = nil
@@ -500,14 +606,30 @@ private struct WorldRenderer: View {
     let scene: GlobeScene
     let size: CGSize
     var pose: GlobePose
+    let ink: SIMD4<Float>
+    let onReady: @MainActor () -> Void
 
     var body: some View {
         RealityView { content in
             content.camera = .virtual
+            scene.apply(ink)
             scene.point(at: pose.latitude, longitude: pose.longitude, zoom: pose.zoom, size: size)
             content.add(scene.camera)
             content.add(scene.earth)
+            // Wait for an actual frame before exposing the atmosphere and
+            // buttons. Otherwise the halo can briefly look like a blue ball.
+            let callback = onReady
+            scene.warmup = content.subscribe(to: SceneEvents.Update.self, on: nil) { [weak scene] _ in
+                guard let scene else { return }
+                Task { @MainActor in
+                    guard scene.warmup != nil else { return }
+                    scene.warmup?.cancel()
+                    scene.warmup = nil
+                    callback()
+                }
+            }
         } update: { _ in
+            scene.apply(ink)
             scene.point(at: pose.latitude, longitude: pose.longitude, zoom: pose.zoom, size: size)
         }
     }

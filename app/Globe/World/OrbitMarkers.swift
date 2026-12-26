@@ -14,10 +14,12 @@ struct OrbitPlace: Identifiable {
 
 // Build this once per sample change, outside the animation timeline.
 struct OrbitIndex {
+    let mask: UInt32
     let groups: [[OrbitPlace]]
     let places: [OrbitPlace]
 
     init(trips: [Trip]) {
+        mask = OrbitInk.mask(trips)
         let buckets = [
             ["US", "CA"], ["MX", "BS", "CR"], ["PE", "CO"], ["BR"],
             ["FR", "GB", "IS", "IT", "ES", "PT", "NL", "DE", "GR"],
@@ -118,34 +120,40 @@ struct OrbitMarkers: View {
     }
 
     var body: some View {
-        let split = min(1, max(0, (pose.zoom - 1.2) / 0.85))
+        // Let the numbered head shrink into its geographic tip as local
+        // pins grow at their own projected coordinates. Switch input and
+        // VoiceOver together at the midpoint, never exposing both sets.
+        let t = min(1, max(0, Double(pose.zoom - 1.32) / 0.70))
+        let split = reduceMotion ? (t >= 0.5 ? 1.0 : 0.0) : t * t * (3 - 2 * t)
         ZStack {
-            if split < 0.5 {
-                layer(world: true, reveal: 1 - Double(split) * 0.78)
-            } else {
-                layer(world: false, reveal: min(1, Double(split - 0.5) * 0.78 + 0.61))
+            if split < 1 {
+                layer(world: true, reveal: 1 - split, interactive: split < 0.5)
+            }
+            if split > 0 {
+                layer(world: false, reveal: split, interactive: split >= 0.5)
             }
         }
         .frame(width: size.width, height: size.height)
         .clipped()
     }
 
-    private func layer(world: Bool, reveal: Double) -> some View {
+    private func layer(world: Bool, reveal: Double, interactive: Bool) -> some View {
         let marks = layout(world: world)
         return ZStack {
             ForEach(marks) { mark in
                 let opacity = mark.alpha * reveal
+                let enabled = interactive && mark.alpha >= 0.52
                 Button { activate(mark.places, mark.selected) } label: {
                     glyph(mark, world: world)
-                        .scaleEffect(reduceMotion ? 1 : 0.70 + 0.30 * opacity,
+                        .scaleEffect(reduceMotion ? 1 : 0.28 + 0.72 * sqrt(opacity),
                                      anchor: world ? .bottom : .center)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(description(mark))
-                .accessibilityHidden(opacity < 0.52)
-                .allowsHitTesting(opacity >= 0.52)
+                .accessibilityHidden(!enabled)
+                .allowsHitTesting(enabled)
                 .opacity(opacity)
                 .position(mark.center)
             }

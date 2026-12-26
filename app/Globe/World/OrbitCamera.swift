@@ -78,7 +78,7 @@ struct OrbitFlight {
         if coast { return 0.78 }
         let travel = min(1, Double(span) / 110)
         let zoom = min(1, abs(log2(Double(end.zoom / start.zoom))) / 3.5)
-        return 0.36 + 0.30 * travel + 0.24 * zoom
+        return 0.36 + 0.41 * travel + 0.26 * zoom
     }
 
     func value(at time: Date) -> GlobePose {
@@ -90,8 +90,38 @@ struct OrbitFlight {
         let wide = max(1, min(start.zoom, end.zoom, 68 / max(1, span)))
         let zoom = coast ? start.zoom : wide * pow(start.zoom / wide, (1 - k) * (1 - k))
             * pow(end.zoom / wide, k * k)
-        return GlobePose(latitude: start.latitude + (end.latitude - start.latitude) * k,
-                         longitude: start.longitude + (end.longitude - start.longitude) * k,
+        // Keep distant landmarks legible by doing most of the turn with
+        // the lens wide. This remapping is monotone with exact endpoints.
+        let bias = coast ? 0 : min(0.65, max(-0.65, log2(end.zoom / start.zoom) * 0.24))
+        let turn = k + bias * k * (1 - k)
+        return GlobePose(latitude: start.latitude + (end.latitude - start.latitude) * turn,
+                         longitude: start.longitude + (end.longitude - start.longitude) * turn,
                          zoom: zoom)
+    }
+}
+
+// Each bit addresses the corresponding one-based ID in OrbitIDs.png. All
+// twenty bits fit exactly into one Float uniform (24 bits of precision).
+enum OrbitInk {
+    static let codes = ["US", "CA", "MX", "BS", "CR", "PE", "CO", "BR",
+                        "FR", "GB", "IS", "IT", "ES", "PT", "NL", "DE", "GR",
+                        "MA", "JP", "AU"]
+
+    static func mask(_ trips: [Trip]) -> UInt32 {
+        trips.reduce(into: UInt32(0)) { bits, trip in
+            if let i = codes.firstIndex(of: trip.id) { bits |= UInt32(1) << i }
+        }
+    }
+
+    static func parameters(mask: UInt32, target: String?, progress: Double,
+                           zoom: CGFloat) -> SIMD4<Float> {
+        guard let target, let i = codes.firstIndex(of: target), progress < 1 else {
+            return [Float(mask), 0, 0, 0]
+        }
+        let t = Float(max(0, progress))
+        // A soft leading edge covers the visible country first, then
+        // accelerates out of frame to complete detached islands.
+        let radius = (1.27 * t + 1.4 * t * t * t * t * t * t - 0.09) / Float(zoom)
+        return [Float(mask), Float(i + 1), radius, 0.085 / Float(zoom)]
     }
 }
