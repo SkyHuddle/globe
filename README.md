@@ -11,7 +11,8 @@ The plan, research and designs for an iPhone travel app: add the places you have
 | File | What it is |
 |---|---|
 | [`GAME_PLAN.md`](GAME_PLAN.md) | How we build it: the stack, the rules for the code, the build order and what is still undecided |
-| [`AI_START_PROMPT.md`](AI_START_PROMPT.md) | A prompt to give an AI coding tool so it can start the build from this repository |
+| [Native design prompt](design-study/native/BRIEF.md) | Current implementation brief, [approved concepts](design-study/native/CONCEPTS.jpg) and acceptance checks |
+| [`AI_START_PROMPT.md`](AI_START_PROMPT.md) | Original instructions for beginning stage 1 |
 | [`globe-blueprint/blueprint.md`](globe-blueprint/blueprint.md) | The full plan: scope, technology, data rules, artwork, App Store path, costs and open decisions |
 | [`mockups/v9/`](mockups/v9/) | The current designs: 132 screens and the app icon. Read its `README.md` first |
 

@@ -1,6 +1,6 @@
 # Prompt to start the build
 
-Copy everything below the line into your AI coding tool, with this repository open on a Mac.
+This is the original starting prompt. Stage 1 now has [working code](app/README.md). Use the [current design and motion brief](design-study/native/BRIEF.md) when continuing this branch.
 
 ---
 

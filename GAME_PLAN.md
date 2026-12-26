@@ -2,7 +2,7 @@
 
 This is the builder's summary of the full plan in [`globe-blueprint/blueprint.md`](globe-blueprint/blueprint.md). Where the two differ, the blueprint wins. The research behind each choice is in [`globe-blueprint/research/`](globe-blueprint/research/), most of all `07-build-tech.md` (the stack) and `10-additions-tech-store.md` (photos, purchase, widgets, regions, large text).
 
-**Status on 26 December 2026:** planning and design only. No app code exists, and nothing has been built or run on a phone. Every claim about speed, heat or looks is untested. Version numbers, prices and rules come from research read between 24 and 26 December 2026, often as extracts, so check them again at the source before relying on them.
+**Stage 1 is in progress.** The [native sample](app/README.md) compiles for iPhone and Simulator on GitHub. See the [design brief](design-study/native/BRIEF.md) for the current interaction work. Physical phone testing, heat checks and owner approval remain open. Version numbers, prices and rules come from research read between 24 and 26 December 2026, often as extracts, so check them again at the source before relying on them.
 
 ## The app in one paragraph
 
