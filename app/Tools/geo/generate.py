@@ -34,7 +34,7 @@ def regions():
         code = meta["ISO_A2"]
         if code == "-99":
             code = meta["ISO_A2_EH"]
-            if code not in {"FR", "NO", "XK"}:
+            if meta["ADM0_A3"] not in {"FRA", "NOR", "KOS"}:
                 code = "NE-" + meta["ADM0_A3"]
         continent = ISLAND_INK.get(code, meta["CONTINENT"])
         yield code, meta["NAME_EN"], COLORS.get(continent, SLATE), shape(row["geometry"])
