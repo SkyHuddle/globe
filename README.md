@@ -4,7 +4,7 @@ The plan, research and designs for an iPhone travel app: add the places you have
 
 "Globe" is a working name for this repository. The app's name is not decided.
 
-**Status:** planning and design only. There is no app code yet, and nothing here has been built or run on a phone.
+**Status:** [Stage 1 prototype](app/README.md). The globe and one peeling sticker are ready for build checks. Real iPhone testing and owner approval are pending. See [open questions](OPEN_QUESTIONS.md).
 
 ## Start here
 
