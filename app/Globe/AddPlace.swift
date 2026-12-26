@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AddPlace: View {
-    let save: (Trip, Date) -> Void
+    let save: (Trip, Date) -> Bool
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var choice: Trip?
@@ -172,7 +172,7 @@ struct AddPlace: View {
             } footer: { Text("Your own visits are saved separately on this device.") }
             Section {
                 ForEach(history.suggestions) { trip in
-                    Button { save(trip, Date()) } label: { cityRow(trip) }
+                    Button { _ = save(trip, Date()) } label: { cityRow(trip) }
                         .listRowBackground(Color(hex: 0x192D4F))
                 }
                 if history.suggestions.isEmpty {
@@ -187,34 +187,41 @@ struct AddPlace: View {
 
 private struct VisitTicket: View {
     let trip: Trip
-    let save: (Trip, Date) -> Void
+    let save: (Trip, Date) -> Bool
     @State private var date = Date()
     @State private var saving = false
+    @State private var saveError: String?
     @Environment(\.dynamicTypeSize) private var type
     @Environment(\.accessibilityReduceMotion) private var reduced
     @State private var raised = false
 
-    private var first: Bool { !Trip.samples.contains(where: { $0.id == trip.id }) }
+    private var explanation: String {
+        if !Trip.samples.contains(where: { $0.id == trip.id }) {
+            return "Your first visit to \(trip.country) comes with a passport sticker."
+        }
+        if SampleHistory.shared.pending.contains(where: { $0.id == trip.id }) {
+            return "Your \(trip.country) sticker is still waiting in Passport."
+        }
+        return "This adds \(trip.city.name) to your trip history. Your \(trip.country) sticker stays in your passport."
+    }
     private let ink = Color(hex: 0x112B50)
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 ticket
-                VStack(alignment: .leading, spacing: 12) {
-                    DatePicker("Visit date", selection: $date, in: ...Date(), displayedComponents: .date)
-                        .datePickerStyle(.compact).font(.headline)
-                        .frame(minHeight: 48)
-                    Text(first ? "Your first visit to \(trip.country) comes with a passport sticker."
-                               : "This adds \(trip.city.name) to your trip history. Your \(trip.country) sticker stays in your passport.")
-                        .foregroundStyle(Color(hex: 0xBDCEE4))
-                        .font(.subheadline)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                Text(explanation)
+                    .foregroundStyle(Color(hex: 0xBDCEE4))
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
                 Button {
                     guard !saving else { return }
                     saving = true
-                    save(trip, date)
+                    if !save(trip, date) {
+                        saving = false
+                        saveError = SampleHistory.shared.problem ?? "This city is already in your journal."
+                        SampleHistory.shared.problem = nil
+                    }
                 } label: {
                     Label("Save visit", systemImage: "checkmark").font(.headline)
                         .foregroundStyle(ink)
@@ -229,6 +236,10 @@ private struct VisitTicket: View {
         }
         .background(LinearGradient(colors: [Color(hex: 0x15396D), Color(hex: 0x070E1E)],
                                    startPoint: .top, endPoint: .bottom).ignoresSafeArea())
+        .alert("Couldn’t save visit", isPresented: Binding(
+            get: { saveError != nil }, set: { if !$0 { saveError = nil } }
+        )) { Button("OK") { saveError = nil } }
+        message: { Text(saveError ?? "") }
         .navigationTitle("Your visit").navigationBarTitleDisplayMode(.inline)
         .onAppear {
             withAnimation(reduced ? nil : .spring(duration: 0.48, bounce: 0.15)) { raised = true }
@@ -259,20 +270,23 @@ private struct VisitTicket: View {
             }.padding(.horizontal, 12)
             TicketSeam().stroke(ink.opacity(0.32), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 .frame(height: 16).padding(.vertical, 10)
-            ViewThatFits(in: .horizontal) {
-                HStack {
-                    Text("VISITED").tracking(1)
-                    Spacer()
-                    Text(date.formatted(date: .abbreviated, time: .omitted)).monospacedDigit()
-                }.fixedSize(horizontal: false, vertical: true)
-                Text(date.formatted(date: .abbreviated, time: .omitted))
+            let layout = type.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout())
+            layout {
+                Text("Visit date").font(.headline)
+                if !type.isAccessibilitySize { Spacer(minLength: 0) }
+                DatePicker("Visit date", selection: $date, in: ...Date(), displayedComponents: .date)
+                    .datePickerStyle(.compact).labelsHidden()
+                    .environment(\.colorScheme, .light)
+                    .tint(Color(hex: 0x9E3D2E))
+                    .frame(minHeight: 44)
             }
-            .font(.subheadline.bold()).foregroundStyle(Color(hex: 0x9E3D2E))
-            .padding(.horizontal, 22).padding(.bottom, 20)
+            .padding(.horizontal, 22).padding(.bottom, 16)
         }
         .foregroundStyle(ink)
-        .background(Color(hex: 0xFFF8E9), in: RoundedRectangle(cornerRadius: 23))
-        .shadow(color: .black.opacity(0.21), radius: 12, y: 8)
+        .background {
+            RoundedRectangle(cornerRadius: 23).fill(Color(hex: 0xFFF8E9))
+                .shadow(color: .black.opacity(0.21), radius: 12, y: 8)
+        }
     }
 }
 

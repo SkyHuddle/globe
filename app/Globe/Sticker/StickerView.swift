@@ -41,16 +41,16 @@ struct StickerView: View {
                                             count: history.trips.count, index: history.collected.count,
                                             code: next?.id ?? history.collected.last?.id ?? "AU")
                 let frame = proxy.frame(in: .global)
-                let trayCenter = CGPoint(x: frame.minX + layout.origin.x, y: frame.minY + layout.origin.y)
+                let trayFrame = layout.source.offsetBy(dx: frame.minX, dy: frame.minY)
                 book(layout)
                     .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
                     .coordinateSpace(name: "passport")
-                    .onAppear { if arriving { director.trayCenter = trayCenter } }
-                    .onChange(of: trayCenter) { _, point in
-                        if arriving { director.trayCenter = point }
+                    .onAppear { if arriving { director.trayFrame = trayFrame } }
+                    .onChange(of: trayFrame) { _, newFrame in
+                        if arriving { director.trayFrame = newFrame }
                     }
                     .onChange(of: arriving) { _, started in
-                        if started { director.trayCenter = trayCenter }
+                        if started { director.trayFrame = trayFrame }
                     }
                     .onChange(of: proxy.size) { _, _ in
                         if phase != .idle || drag != nil { resetInteraction() }
@@ -72,16 +72,23 @@ struct StickerView: View {
         .onDisappear { suspend() }
         .onChange(of: scenePhase) { _, state in
             if state == .active {
-                if haptics { feedback.prepare() }
+                if haptics && !reduceMotion { feedback.prepare() }
             } else { suspend() }
         }
         .onChange(of: history.isPersonal) { _, _ in
             share = nil
             resetInteraction()
         }
-        .onChange(of: reduceMotion) { _, _ in resetInteraction() }
+        .onChange(of: reduceMotion) { _, reduced in
+            resetInteraction()
+            if reduced { open = true; feedback.stop() }
+            else if haptics { feedback.prepare() }
+        }
+        .onChange(of: director.inTransit) { _, moving in
+            if arriving && !moving { open = true }
+        }
         .onChange(of: haptics) { _, enabled in
-            if enabled { feedback.prepare() } else { feedback.stop() }
+            if enabled && !reduceMotion { feedback.prepare() } else { feedback.stop() }
         }
         .onChange(of: touching) { _, isTouching in
             if !isTouching && drag != nil { cancelPull() }
@@ -93,13 +100,13 @@ struct StickerView: View {
     }
 
     private func presentBook() async {
-        if haptics { feedback.prepare() }
+        if haptics && !reduceMotion { feedback.prepare() }
         guard !didPresent || arriving else { return }
         didPresent = true
         #if targetEnvironment(simulator)
         if UserDefaults.standard.bool(forKey: "showCover") { return }
         #endif
-        if reduceMotion || next == nil {
+        if reduceMotion || next == nil || (arriving && !director.inTransit) {
             open = true
         } else {
             open = false
@@ -351,6 +358,7 @@ struct StickerView: View {
             .onChanged { value in
                 guard interactive, next != nil, open, scenePhase == .active else { return }
                 drag = value
+                guard !reduceMotion && haptics else { return }
                 let distance = hypot(value.location.x - layout.target.x, value.location.y - layout.target.y)
                 feedback.pull(layout.progress(value.translation),
                               near: layout.canPlace(value) && distance < layout.width * 0.56)
@@ -402,7 +410,7 @@ struct StickerView: View {
             withAnimation(.easeOut(duration: reduceMotion ? 0.12 : 0.22)) {
                 let saved = commitPlacement()
                 phase = saved ? .pressing : .idle
-                feedback.release(placed: saved)
+                feedback.release(placed: saved && haptics && !reduceMotion)
             }
         }
     }

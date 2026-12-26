@@ -53,8 +53,12 @@ private struct PrototypeTabs: View {
                     }
                 }
             TravelBar(page: Binding(get: { page }, set: { selected in
-                director.cancel()
-                page = selected
+                site = nil
+                if selected == .passport { openPassport() }
+                else {
+                    director.cancel()
+                    page = selected
+                }
             }), placed: history.pending.isEmpty, transitions: transitions, add: add)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -73,7 +77,7 @@ private struct PrototypeTabs: View {
             NightFlightView(trip: trip, showTimeline: showTimeline)
         }
         .alert("Journal", isPresented: Binding(
-            get: { history.problem != nil }, set: { if !$0 { history.problem = nil } }
+            get: { !adding && history.problem != nil }, set: { if !$0 { history.problem = nil } }
         )) { Button("OK") { history.problem = nil } }
         message: { Text(history.problem ?? "") }
         .onChange(of: director.phase) { _, phase in
@@ -87,7 +91,7 @@ private struct PrototypeTabs: View {
             page = .map
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background { director.cancel() }
+            if phase == .background { site = nil; director.cancel() }
         }
         .onChange(of: reduceMotion) { _, _ in director.cancel() }
         .task {
@@ -111,8 +115,8 @@ private struct PrototypeTabs: View {
         TabView(selection: $page) {
             Tab("Map", systemImage: Page.map.icon, value: .map) {
                 GlobeView(site: $site, placed: history.pending.isEmpty,
-                          openPassport: { director.cancel(); page = .passport },
-                          openMemories: play, addPlace: add)
+                          openPassport: openPassport, openMemories: play, addPlace: add,
+                          obscured: adding || memory != nil)
                     .id(history.removed)
                     .toolbar(.hidden, for: .tabBar)
             }
@@ -138,23 +142,33 @@ private struct PrototypeTabs: View {
         memory = trip
     }
 
+    private func openPassport() {
+        site = nil
+        if director.destination != nil && !history.pending.isEmpty { director.skipToBook() }
+        else { director.cancel() }
+        page = .passport
+    }
+
     private func add() {
+        site = nil
         director.cancel()
         adding = true
     }
 
-    private func save(_ trip: Trip, _ date: Date) {
+    @discardableResult private func save(_ trip: Trip, _ date: Date) -> Bool {
         firstCountry = !history.trips.contains { $0.id == trip.id }
         if history.isPersonal {
             if history.record(trip, date: date) {
-                saved = trip.recording(on: VisitDay(date))
+                saved = history.visits.first { $0.visitID == trip.visitID }
             }
         } else {
             history.append(trip)
             saved = trip
         }
-        if firstCountry, let saved { director.start(saved) }
+        guard let saved else { return false }
+        if firstCountry { director.start(saved) }
         adding = false
+        return true
     }
 
     private func focusSaved() {

@@ -28,7 +28,7 @@ struct VinylSticker: View, Animatable {
     var body: some View {
         GeometryReader { geometry in
             let size = geometry.size
-            let fraction = min(1, max(0, heading))
+            let fraction = cut.direction(heading)
             let slope = (30 + 13 * fraction) * CGFloat.pi / 180
             let angle = cut.side > 0 ? -slope : slope - .pi
             let normal = CGPoint(x: cos(angle), y: sin(angle))

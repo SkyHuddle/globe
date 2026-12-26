@@ -9,6 +9,11 @@ nonisolated struct VinylCut: Equatable {
     let near: CGFloat
     let far: CGFloat
     let travel: CGFloat
+    let slopes: ClosedRange<CGFloat>
+
+    func direction(_ heading: CGFloat) -> CGFloat {
+        slopes.lowerBound + min(1, max(0, heading)) * (slopes.upperBound - slopes.lowerBound)
+    }
 
     init(_ code: String) {
         let cut: (CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)
@@ -35,7 +40,18 @@ nonisolated struct VinylCut: Equatable {
         case "US": cut = (303/261, -1, 0.531, 0.563, 0.084)
         default:   cut = (1, 1, 0.5, 0.5, 0)
         }
-        (aspect, side, near, far, travel) = cut
+        aspect = cut.0
+        side = cut.1
+        near = cut.2
+        far = cut.3
+        travel = cut.4
+        // The shallower diagonal would run through these three names.
+        // Australia needs the opposite limit to protect the kangaroo's ear.
+        switch code {
+        case "BR", "DE", "ES": slopes = 0.62...1
+        case "AU": slopes = 0...0.4
+        default: slopes = 0...1
+        }
     }
 }
 

@@ -169,7 +169,7 @@ struct PassportPage: View {
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
-                CollectedVinyl(trip: trip, width: width, finish: finish, replay: replay)
+                CollectedVinyl(trip: trip, width: width, cell: layout.cell, finish: finish, replay: replay)
                     .scaleEffect(x: 1 + 0.055 * pressure, y: 1 - 0.03 * pressure)
                     .rotationEffect(.radians(layout.single || last ? 0 : 0.049 * sin(Double(index) * 4.6)))
                     .position(layout.center(index))
@@ -202,7 +202,7 @@ struct PassportPage: View {
                     .dynamicTypeSize(...DynamicTypeSize.xLarge)
                     .offset(y: layout.width * 0.19)
                 }
-                .frame(minWidth: 44, minHeight: 44)
+                .frame(minWidth: min(44, layout.cell.width), minHeight: min(44, layout.cell.height))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

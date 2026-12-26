@@ -50,14 +50,38 @@ struct InteractionChecks {
         let spring = VisitDay(Date(timeIntervalSince1970: 1_745_100_000))
         let winter = VisitDay(Date(timeIntervalSince1970: 1_767_700_000))
         precondition(winter.year > spring.year)
+        func day(_ y: Int, _ m: Int, _ d: Int) throws -> VisitDay {
+            let raw = try JSONEncoder().encode(["year": y, "month": m, "day": d])
+            return try JSONDecoder().decode(VisitDay.self, from: raw)
+        }
+        let leapDay = try day(2024, 2, 29)
+        precondition(leapDay.isValid)
         var book = Journal()
+        for invalid in try [day(2025, 2, 29), day(1900, 2, 29), day(Int.max, 1, 1), day(2024, 6, 31)] {
+            precondition(!invalid.isValid && !book.add(tokyo, day: invalid))
+        }
         precondition(book.isValid && book.entries.isEmpty && OrbitInk.mask([]) == 0)
         precondition(book.add(tokyo, day: spring))
         precondition(!book.add(tokyo, day: winter))
         precondition(book.waiting == ["JP"] && book.placed.isEmpty)
-        let data = try JSONEncoder().encode(book)
-        let resumed = try JSONDecoder().decode(Journal.self, from: data)
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appending(path: "Journal-v1.json")
+        try book.write(to: file)
+        let resumed = try Journal.read(from: file, catalog: trips)
+        let before = try Data(contentsOf: file)
+        do {
+            _ = try Journal.read(from: file, catalog: [])
+            preconditionFailure("Missing city was silently accepted")
+        } catch CocoaError.fileReadCorruptFile {}
+        let after = try Data(contentsOf: file)
+        precondition(before == after)
         precondition(resumed == book && resumed.isValid)
+        var replaced = resumed
+        let original = resumed.sequence(from: trips)[0].photoID
+        precondition(original == book.sequence(from: trips)[0].photoID)
+        replaced.remove(tokyo)
+        precondition(replaced.add(tokyo, day: spring) && replaced.sequence(from: trips)[0].photoID != original)
         book.place(true, code: "JP")
         book.place(true, code: "JP")
         precondition(book.add(kyoto, day: winter))
@@ -99,6 +123,8 @@ struct InteractionChecks {
     }
 
     private static func checkOrbit(_ city: City, size: CGSize) {
+        let restored = GlobePose.home(facing: city).project(city, in: size)
+        precondition(restored.alpha == 1 && hypot(restored.point.x-size.width/2, restored.point.y-size.height/2) < 1e-6)
         let home = GlobePose()
         let goal = GlobePose(latitude: city.latitude, longitude: city.longitude, zoom: 5)
         let move = OrbitFlight(start: home, end: goal, coast: false)

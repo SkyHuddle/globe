@@ -45,10 +45,10 @@ struct VisitPhotoButton: View {
         .accessibilityLabel(image == nil && !unreadable ? "Add a photo to \(visit.city.name)" : "Photo from \(visit.city.name)")
         .disabled(loading)
         .task {
-            guard SampleHistory.shared.isPersonal else { return }
+            guard SampleHistory.shared.canUsePhotos else { return }
             defer { loading = false }
             do {
-                if let data = try await Self.read(visit.visitID) {
+                if let data = try await Self.read(visit.photoID) {
                     try Task.checkCancellation()
                     image = UIImage(data: data)
                     unreadable = image == nil
@@ -60,10 +60,38 @@ struct VisitPhotoButton: View {
         }
     }
 
-    private static func read(_ key: String) async throws -> Data? {
+    fileprivate static func read(_ key: String) async throws -> Data? {
         try await Task.detached(priority: .userInitiated) {
             try VisitPhotoStore.load(visitID: key)
         }.value
+    }
+}
+
+struct VisitPhotoEditor: View {
+    let visit: Trip
+    @State private var image: UIImage?
+    @State private var unreadable = false
+    @State private var loading = true
+
+    var body: some View {
+        Group {
+            if loading {
+                ProgressView("Loading photo…")
+            } else {
+                VisitPhotoSheet(visit: visit, image: $image, unreadable: $unreadable)
+            }
+        }
+        .task {
+            guard SampleHistory.shared.canUsePhotos else { return }
+            defer { loading = false }
+            do {
+                if let data = try await VisitPhotoButton.read(visit.photoID) {
+                    try Task.checkCancellation()
+                    image = UIImage(data: data)
+                    unreadable = image == nil
+                }
+            } catch { unreadable = !Task.isCancelled }
+        }
     }
 }
 
@@ -134,7 +162,9 @@ private struct VisitPhotoSheet: View {
             .confirmationDialog("Remove this journal copy?", isPresented: $confirmRemoval, titleVisibility: .visible) {
                 Button("Remove photo", role: .destructive) {
                     do {
-                        try VisitPhotoStore.remove(visitID: visit.visitID)
+                        guard SampleHistory.shared.canUsePhotos,
+                              Trip.visits.contains(where: { $0.photoID == visit.photoID }) else { return }
+                        try VisitPhotoStore.remove(visitID: visit.photoID)
                         image = nil
                         unreadable = false
                         problem = nil
@@ -150,9 +180,9 @@ private struct VisitPhotoSheet: View {
                     guard let copy = try await selection.loadTransferable(type: VisitPhoto.self),
                           let preview = UIImage(data: copy.jpeg) else { throw CocoaError(.fileReadCorruptFile) }
                     try Task.checkCancellation()
-                    guard self.selection == selection, SampleHistory.shared.isPersonal,
-                          Trip.visits.contains(where: { $0.visitID == visit.visitID }) else { return }
-                    try VisitPhotoStore.save(copy.jpeg, visitID: visit.visitID)
+                    guard self.selection == selection, SampleHistory.shared.canUsePhotos,
+                          Trip.visits.contains(where: { $0.photoID == visit.photoID }) else { return }
+                    try VisitPhotoStore.save(copy.jpeg, visitID: visit.photoID)
                     image = preview
                     unreadable = false
                 } catch {

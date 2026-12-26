@@ -145,11 +145,7 @@ struct NightFlightView: View {
     }
 
     private var photosAvailable: Bool {
-        #if targetEnvironment(simulator)
-        let flags = UserDefaults.standard
-        if flags.bool(forKey: "previewArrival") || flags.bool(forKey: "previewPersonal") { return false }
-        #endif
-        return personal
+        personal && SampleHistory.shared.canUsePhotos
     }
 
     private var navigation: some View {

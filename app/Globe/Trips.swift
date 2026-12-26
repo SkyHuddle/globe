@@ -15,6 +15,13 @@ nonisolated struct VisitDay: Codable, Hashable {
         month = parts.month!
         day = parts.day!
     }
+    var isValid: Bool {
+        guard (1...9999).contains(year), (1...12).contains(month) else { return false }
+        let leap = year.isMultiple(of: 4) && (!year.isMultiple(of: 100) || year.isMultiple(of: 400))
+        let lengths = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+        return (1...lengths[month - 1]).contains(day)
+    }
+
     var key: Int { (year * 100 + month) * 100 + day }
 }
 
@@ -24,6 +31,7 @@ nonisolated struct City: Codable, Hashable, Identifiable {
     let longitude: Double
     let region: String?
     var visited: VisitDay?
+    var attachment: UUID?
     var id: String { name }
 
     init(_ name: String, _ latitude: Double, _ longitude: Double, region: String? = nil) {
@@ -52,6 +60,10 @@ nonisolated struct Trip: Codable, Hashable, Identifiable {
     var artwork: String { "Vinyl-" + id }
     var visitID: String { id + "/" + city.name }
 
+    // A fresh visit after deletion must never reopen an orphaned copy.
+    // Older journals used the city key and remain readable.
+    var photoID: String { city.attachment?.uuidString ?? visitID }
+
     func focusing(_ city: City) -> Trip {
         var result = self
         result.cities = [city] + cities.filter { $0.id != city.id }
@@ -62,9 +74,10 @@ nonisolated struct Trip: Codable, Hashable, Identifiable {
         return result
     }
 
-    func recording(on day: VisitDay) -> Trip {
+    func recording(on day: VisitDay, attachment: UUID? = nil) -> Trip {
         var stop = city
         stop.visited = day
+        stop.attachment = attachment
         return Trip(id: id, country: country, year: day.year, month: day.month, cities: [stop])
     }
 
@@ -82,6 +95,7 @@ nonisolated struct Journal: Codable, Equatable {
         let code: String
         let name: String
         let day: VisitDay
+        let attachment: UUID?
     }
     private(set) var entries: [Entry] = []
     private(set) var placed: [String] = []
@@ -90,15 +104,37 @@ nonisolated struct Journal: Codable, Equatable {
     var isValid: Bool {
         let codes = Set(entries.map(\.code))
         let queue = placed + waiting
+        let attachments = entries.compactMap(\.attachment)
         return Set(queue) == codes && queue.count == codes.count
             && Set(entries.map { $0.code + "/" + $0.name }).count == entries.count
-            && entries.allSatisfy { (1...12).contains($0.day.month) && (1...31).contains($0.day.day) }
+            && Set(attachments).count == attachments.count
+            && entries.allSatisfy { $0.day.isValid }
+    }
+
+    static func read(from file: URL, catalog: [Trip]) throws -> Journal {
+        let book = try JSONDecoder().decode(Journal.self, from: Data(contentsOf: file))
+        guard book.isValid, book.sequence(from: catalog).count == book.entries.count else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        return book
+    }
+
+    func write(to file: URL) throws {
+        guard isValid else { throw CocoaError(.fileWriteUnknown) }
+        let directory = file.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let data = try JSONEncoder().encode(self)
+        #if os(iOS)
+        try data.write(to: file, options: [.atomic, .completeFileProtection])
+        #else
+        try data.write(to: file, options: .atomic)
+        #endif
     }
 
     mutating func add(_ choice: Trip, day: VisitDay) -> Bool {
-        guard !entries.contains(where: { $0.code == choice.id && $0.name == choice.city.name }) else { return false }
+        guard day.isValid, !entries.contains(where: { $0.code == choice.id && $0.name == choice.city.name }) else { return false }
         if !entries.contains(where: { $0.code == choice.id }) { waiting.insert(choice.id, at: 0) }
-        entries.insert(Entry(code: choice.id, name: choice.city.name, day: day), at: 0)
+        entries.insert(Entry(code: choice.id, name: choice.city.name, day: day, attachment: UUID()), at: 0)
         return true
     }
 
@@ -124,7 +160,7 @@ nonisolated struct Journal: Codable, Equatable {
         entries.compactMap { entry -> Trip? in
             guard let country = catalog.first(where: { $0.id == entry.code }),
                   let city = country.cities.first(where: { $0.name == entry.name }) else { return nil }
-            return country.focusing(city).recording(on: entry.day)
+            return country.focusing(city).recording(on: entry.day, attachment: entry.attachment)
         }.sorted { ($0.city.visited?.key ?? 0) > ($1.city.visited?.key ?? 0) }
     }
 
@@ -158,6 +194,7 @@ final class SampleHistory {
     private var demoWaiting = ["AU"]
     private var unavailable = false
     private var preview = false
+    var canUsePhotos: Bool { isPersonal && !preview && !unavailable }
     private let file = URL.applicationSupportDirectory.appending(path: "Journal-v1.json")
 
     private init() {
@@ -183,16 +220,15 @@ final class SampleHistory {
         else if defaults.bool(forKey: "sampleBook") { isPersonal = false }
         if defaults.bool(forKey: "stickerPlaced") { demoPlaced.append("AU"); demoWaiting = [] }
         #endif
-        if !preview && FileManager.default.fileExists(atPath: file.path) {
+        if !preview {
             do {
-                let book = try JSONDecoder().decode(Journal.self, from: Data(contentsOf: file))
-                guard book.isValid, book.sequence(from: catalog).count == book.entries.count else {
-                    throw CocoaError(.fileReadCorruptFile)
-                }
+                let book = try Journal.read(from: file, catalog: catalog)
                 personal = book
                 if isPersonal {
-                    try? VisitPhotoStore.prune(keeping: Set(book.sequence(from: catalog).map(\.visitID)))
+                    try? VisitPhotoStore.prune(keeping: Set(book.sequence(from: catalog).map(\.photoID)))
                 }
+            } catch CocoaError.fileReadNoSuchFile {
+                // Only a genuinely missing journal is an empty first launch.
             } catch {
                 unavailable = true
                 problem = "Couldn’t read your journal. Your original file is untouched. Try again after unlocking the phone."
@@ -222,16 +258,7 @@ final class SampleHistory {
             return false
         }
         do {
-            if !preview {
-                let directory = file.deletingLastPathComponent()
-                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-                let data = try JSONEncoder().encode(next)
-                #if os(iOS)
-                try data.write(to: file, options: [.atomic, .completeFileProtection])
-                #else
-                try data.write(to: file, options: .atomic)
-                #endif
-            }
+            if !preview { try next.write(to: file) }
             personal = next
             refresh()
             return true
@@ -255,12 +282,12 @@ final class SampleHistory {
 
     @discardableResult func remove(_ choice: Trip) -> Bool {
         var next = personal
-        guard isPersonal else { return false }
-        next.remove(choice)
+        guard isPersonal, let savedVisit = visits.first(where: { $0.visitID == choice.visitID }) else { return false }
+        next.remove(savedVisit)
         guard save(next) else { return false }
         removed += 1
         if !preview {
-            do { try VisitPhotoStore.remove(visitID: choice.visitID) }
+            do { try VisitPhotoStore.remove(visitID: savedVisit.photoID) }
             catch { problem = "The city was removed but its local photo copy could not be deleted." }
         }
         return true

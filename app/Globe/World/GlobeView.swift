@@ -22,6 +22,9 @@ struct GlobeView: View {
     let openPassport: () -> Void
     let openMemories: (Trip) -> Void
     let addPlace: () -> Void
+    let obscured: Bool
+
+    @Environment(\.scenePhase) private var scenePhase
 
     @Environment(ArrivalDirector.self) private var director
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -30,7 +33,7 @@ struct GlobeView: View {
     @State private var ready = false
     @State private var approachID: String?
     @State private var failure: String?
-    @State private var pose = GlobePose()
+    @State private var pose = GlobePose.home(facing: SampleHistory.shared.isPersonal ? Trip.visits.first?.city : nil)
     @State private var startDrag: GlobePose?
     @State private var startZoom: GlobePose?
     @GestureState private var dragging = false
@@ -50,6 +53,10 @@ struct GlobeView: View {
 
     private var arriving: Bool {
         director.phase == .approach || director.phase == .ink || director.phase == .lift
+    }
+
+    private var home: GlobePose {
+        .home(facing: SampleHistory.shared.isPersonal && !stress ? Trip.visits.first?.city : nil)
     }
 
     private var empty: Bool { !stress && Trip.samples.isEmpty }
@@ -83,11 +90,23 @@ struct GlobeView: View {
             if let focus, !index.places.contains(where: { $0.id == focus.visitID }) {
                 self.focus = nil
                 stopMoving()
-                pose = GlobePose()
+                pose = home
             }
         }
         .onChange(of: director.phase) {
-            if director.phase == .idle { approachID = nil }
+            if director.phase == .idle, approachID != nil {
+                approachID = nil
+                stopMoving()
+            }
+        }
+        .onChange(of: obscured) {
+            if obscured { stopMoving() } else { followSelection() }
+        }
+        .onChange(of: scenePhase) {
+            if scenePhase == .background {
+                stopMoving()
+                cancelArrival()
+            }
         }
         .confirmationDialog("Choose a city", isPresented: Binding(
             get: { !choices.isEmpty }, set: { if !$0 { choices = [] } }
@@ -169,7 +188,7 @@ struct GlobeView: View {
             toggleStress()
             return
         }
-        guard ready else { return }
+        guard ready, !obscured else { return }
         if arriving && director.destination?.visitID != site.visitID { cancelArrival() }
         approachID = director.phase == .approach ? site.visitID : nil
         streets = false
@@ -268,7 +287,10 @@ struct GlobeView: View {
                         .buttonStyle(.glass).accessibilityLabel("Back to world")
                         VStack(alignment: .leading, spacing: 2) {
                             Text(focus.country).font(.title.bold())
-                            if arriving { Text(focus.stampLabel).font(.subheadline).foregroundStyle(.secondary) }
+                            if arriving {
+                                Text("\(focus.city.name) · \(focus.stampLabel)")
+                                    .font(.subheadline).foregroundStyle(.secondary)
+                            }
                         }
                         .lineLimit(1).minimumScaleFactor(0.6)
                         Spacer(minLength: 0)
@@ -298,6 +320,15 @@ struct GlobeView: View {
             }
             if !landscape && focus == nil && !empty { mapActions }
             Spacer(minLength: 0)
+            if arriving && !stress {
+                Button(action: openPassport) {
+                    Label("Open Passport", systemImage: "book.closed")
+                        .font(.headline).padding(.horizontal, 10).frame(minHeight: 44)
+                }
+                .buttonStyle(.glass)
+                .accessibilityHint("Skip to sticker placement")
+                .transition(.opacity)
+            }
             if !stress && !arriving {
                 tripCard(focus, compact: compact)
                     .id(focus?.visitID ?? SampleHistory.shared.pending.first?.id ?? "Journal")
@@ -320,6 +351,19 @@ struct GlobeView: View {
                 Button(action: reset) { Image(systemName: "globe").frame(width: 24, height: 32) }
                     .accessibilityLabel("Show world")
             }
+            if !SampleHistory.shared.isPersonal && !stress {
+                Menu {
+                    Button("Go to my journal", systemImage: "book") { SampleHistory.shared.switchBook() }
+                } label: {
+                    HStack(spacing: 4) {
+                        Text("Sample").font(.subheadline.bold())
+                        Image(systemName: "chevron.down").font(.caption2.bold())
+                    }
+                    .lineLimit(1)
+                    .frame(minHeight: 32)
+                }
+                .accessibilityLabel("Sample trips. Switch journal")
+            }
             if focus == nil && !empty { Spacer(minLength: 0) }
             if !arriving { globeMenu }
         }
@@ -332,13 +376,15 @@ struct GlobeView: View {
                 SampleHistory.shared.switchBook()
             }
             Button("Show world", systemImage: "globe", action: reset)
-            Button(spinningSince == nil ? "Spin" : "Pause",
-                   systemImage: spinningSince == nil ? "play.fill" : "pause.fill") {
-                if spinningSince != nil { stopMoving() }
-                else {
-                    stopMoving()
-                    focus = nil
-                    spinningSince = .now
+            if !reduceMotion {
+                Button(spinningSince == nil ? "Spin" : "Pause",
+                       systemImage: spinningSince == nil ? "play.fill" : "pause.fill") {
+                    if spinningSince != nil { stopMoving() }
+                    else {
+                        stopMoving()
+                        focus = nil
+                        spinningSince = .now
+                    }
                 }
             }
             if let trip = focus ?? Trip.samples.first(where: { $0.id == "PT" }) ?? Trip.samples.first {
@@ -459,7 +505,7 @@ struct GlobeView: View {
 
     private func toggleStress() {
         stopMoving()
-        pose = GlobePose()
+        pose = stress ? .home(facing: SampleHistory.shared.isPersonal ? Trip.visits.first?.city : nil) : GlobePose()
         focus = nil
         ready = false
         scene = nil
@@ -474,7 +520,7 @@ struct GlobeView: View {
     private func reset() {
         cancelArrival()
         withAnimation(cardAnimation) { focus = nil }
-        show(GlobePose())
+        show(home)
     }
 
     private func activate(_ places: [OrbitPlace], selected: Bool) {

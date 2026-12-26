@@ -65,6 +65,7 @@ struct VinylPrint: View {
 struct CollectedVinyl: View {
     let trip: Trip
     let width: CGFloat
+    let cell: CGSize
     let finish: VinylFinish
     let replay: (Trip) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -76,7 +77,7 @@ struct CollectedVinyl: View {
         VinylPrint(artwork: trip.artwork, finish: actual, light: contact ?? 0.34)
             .frame(width: width, height: width * aspect)
             .shadow(color: Color(hex: 0x29172B).opacity(0.33), radius: 1.7, y: 1.8)
-            .frame(minWidth: 44, minHeight: 44)
+            .frame(minWidth: min(44, cell.width), minHeight: min(44, cell.height))
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)

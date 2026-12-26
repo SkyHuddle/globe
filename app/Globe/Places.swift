@@ -276,6 +276,7 @@ private struct CityLine: View {
     let trip: Trip
     let city: City
     @State private var confirmRemoval = false
+    @State private var showingPhoto = false
     let show: (Trip) -> Void
     let replay: (Trip) -> Void
 
@@ -298,11 +299,18 @@ private struct CityLine: View {
             .accessibilityValue(trip.focusing(city).stampLabel)
             if city.visited != nil {
                 Menu {
+                    if SampleHistory.shared.canUsePhotos {
+                        Button("Visit photo", systemImage: "photo") { showingPhoto = true }
+                    }
+                    Button("View memory", systemImage: "play.circle") { replay(trip.focusing(city)) }
                     Button("Remove city", systemImage: "trash", role: .destructive) { confirmRemoval = true }
                 } label: {
                     Image(systemName: "ellipsis").frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("Options for \(city.name)")
+                .sheet(isPresented: $showingPhoto) {
+                    VisitPhotoEditor(visit: trip.focusing(city))
+                }
                 .confirmationDialog("Remove \(city.name) and its saved photo from this journal?",
                                     isPresented: $confirmRemoval, titleVisibility: .visible) {
                     Button("Remove city", role: .destructive) {

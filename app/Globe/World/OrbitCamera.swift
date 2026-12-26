@@ -51,6 +51,11 @@ struct GlobePose {
     var longitude: CGFloat = -44
     var zoom: CGFloat = 1
 
+    static func home(facing city: City?) -> GlobePose {
+        guard let city else { return GlobePose() }
+        return GlobePose(latitude: city.latitude, longitude: city.longitude)
+    }
+
     func project(_ city: City, in size: CGSize) -> (point: CGPoint, alpha: Double) {
         let lat = CGFloat(city.latitude) * .pi / 180
         let lon = (CGFloat(city.longitude) - longitude) * .pi / 180
