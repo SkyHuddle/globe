@@ -283,7 +283,7 @@ private struct PassportLayout {
                         width: stickerHeight * 526 / 617, height: stickerHeight)
 
         // Keep the bottom row visible even on a short or landscape display.
-        let boardWidth = min(width - 18, max(1, (tray.minY - header - 28) * 1086 / 318))
+        let boardWidth = min(width - 18, max(1, (tray.minY - header - 38) * 1086 / 327))
         let scale = max(0.001, boardWidth / 1086)
         let height = max(header + 11, min(1600 * scale + header + 10, tray.minY - 28))
         page = CGRect(x: (size.width - boardWidth - 18) / 2, y: (tray.minY - height - 10) / 2,
