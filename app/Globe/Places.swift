@@ -132,7 +132,8 @@ struct TripList: View {
     }
 
     @ViewBuilder private var searchResults: some View {
-        let matches = Trip.samples.filter { trip in
+        let ordered = oldestFirst ? Array(Trip.samples.reversed()) : Trip.samples
+        let matches = ordered.filter { trip in
             trip.country.localizedStandardContains(term)
                 || trip.cities.contains { $0.name.localizedStandardContains(term) }
         }

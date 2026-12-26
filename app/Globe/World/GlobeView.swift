@@ -88,6 +88,17 @@ struct GlobeView: View {
                 try await result.load(stress: stress)
                 try Task.checkCancellation()
                 scene = result
+                #if targetEnvironment(simulator)
+                // Run the same camera and card transitions as a selection
+                // from Places, after the initial frame is ready for capture.
+                if UserDefaults.standard.bool(forKey: "previewOrbit"),
+                   let trip = Trip.samples.first(where: { $0.id == "JP" }) {
+                    try await Task.sleep(for: .seconds(2))
+                    showTrip(trip, preserveZoom: false)
+                    try await Task.sleep(for: .seconds(3))
+                    reset()
+                }
+                #endif
             } catch {
                 if !Task.isCancelled { failure = error.localizedDescription }
             }
@@ -103,7 +114,7 @@ struct GlobeView: View {
             if let site {
                 if stress { toggleStress() }
                 streets = false
-                showTrip(site)
+                showTrip(site, preserveZoom: false)
                 self.site = nil
             }
         }
@@ -381,7 +392,7 @@ struct GlobeView: View {
         }
     }
 
-    private func showTrip(_ trip: Trip) {
+    private func showTrip(_ trip: Trip, preserveZoom: Bool = true) {
         withAnimation(cardAnimation) { focus = trip }
         let zoom: CGFloat = switch trip.id {
         case "PT", "NL", "CR", "BS": 11
@@ -389,7 +400,7 @@ struct GlobeView: View {
         default: 5.4
         }
         show(.init(latitude: CGFloat(trip.city.latitude), longitude: CGFloat(trip.city.longitude),
-                   zoom: max(zoom, current(at: .now).zoom)))
+                   zoom: preserveZoom ? max(zoom, current(at: .now).zoom) : zoom))
         if reduceMotion { arrived += 1 }
     }
 

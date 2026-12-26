@@ -11,18 +11,19 @@ print(next((d for d in phones if d["name"] == "iPhone 17"), phones[0])["udid"])
 xcrun simctl bootstatus "$device" -b
 xcrun simctl install "$device" "$1"
 mkdir -p launch
-for tab in passport places night map cover placed peel; do
+for tab in passport places night map cover placed peel orbit; do
     flags=(-startTab "$tab" -showNightFlight NO)
     case "$tab" in
         night) flags=(-startTab places -showNightFlight YES) ;;
         cover) flags=(-startTab passport -showCover YES) ;;
         placed) flags=(-startTab passport -stickerPlaced YES) ;;
         peel) flags=(-startTab passport -previewMotion YES) ;;
+        orbit) flags=(-startTab map -previewOrbit YES) ;;
     esac
     # Optional real-time footage for motion review. Video support depends
     # on the host. The launch and still image checks remain mandatory.
     recorder=""
-    if [[ $tab == night || $tab == peel ]]; then
+    if [[ $tab == night || $tab == peel || $tab == orbit ]]; then
         xcrun simctl io "$device" recordVideo --codec=h264 "launch/$tab.mp4" &
         recorder=$!
         sleep 1
@@ -32,6 +33,7 @@ for tab in passport places night map cover placed peel; do
     pid=${result##*: }
     case "$tab" in
         map) sleep 22 ;;
+        orbit) sleep 16 ;;
         night)
             sleep 3
             xcrun simctl io "$device" screenshot launch/departure.png
