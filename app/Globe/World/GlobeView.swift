@@ -21,7 +21,6 @@ struct GlobeView: View {
     let placed: Bool
     let openPassport: () -> Void
     let openMemories: (Trip) -> Void
-    let addPlace: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var contrast
@@ -214,7 +213,7 @@ struct GlobeView: View {
             if let trip { openMemories(trip) } else { openPassport() }
         } label: {
             HStack(spacing: 12) {
-                Image(trip?.artwork ?? "Australia")
+                Image(trip?.artwork ?? "Vinyl-AU")
                     .resizable().scaledToFit().frame(width: compact ? 44 : 68, height: compact ? 44 : 68)
                     .rotationEffect(.degrees(-8))
                     .shadow(color: .black.opacity(0.4), radius: 3, y: 2)

@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-struct City: Decodable, Hashable, Identifiable {
+nonisolated struct City: Decodable, Hashable, Identifiable {
     let name: String
     let latitude: Double
     let longitude: Double
@@ -17,7 +17,7 @@ struct City: Decodable, Hashable, Identifiable {
     }
 }
 
-struct Trip: Decodable, Hashable, Identifiable {
+nonisolated struct Trip: Decodable, Hashable, Identifiable {
     let id: String
     let country: String
     let year: Int
@@ -34,7 +34,7 @@ struct Trip: Decodable, Hashable, Identifiable {
         return result
     }
 
-    static var samples: [Trip] { SampleHistory.shared.trips }
+    @MainActor static var samples: [Trip] { SampleHistory.shared.trips }
 }
 
 // A deliberately ephemeral itinerary. These are illustrations, not user records.

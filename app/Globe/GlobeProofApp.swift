@@ -41,8 +41,7 @@ private struct PrototypeTabs: View {
             Tab("Map", systemImage: Page.map.icon, value: .map) {
                 GlobeView(site: $site, placed: placed,
                           openPassport: { page = .passport },
-                          openMemories: { memory = $0 },
-                          addPlace: { adding = true })
+                          openMemories: { memory = $0 })
                     .toolbar(.hidden, for: .tabBar)
             }
             Tab("Places", systemImage: Page.places.icon, value: .places) {

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Shares its inverse projection with nightEarth, including antimeridian crossings.
-private struct FlightCamera {
+nonisolated private struct FlightCamera {
     let latitude: Double
     let longitude: Double
     let radius: Double
@@ -21,10 +21,12 @@ private struct FlightCamera {
         latitude = atan2(sin(a) + sin(b), hypot(x, y))
         longitude = origin.longitude * Self.rad + atan2(y, x)
         let p = Self.project(destination, lat: latitude, lon: longitude)
-        let horizontal = size.width * 0.39 / max(abs(p.x), 0.15)
-        let vertical = size.height * 0.29 / max(abs(p.y), 0.15)
-        let ideal = min(size.width * 0.72, size.height * 0.72)
-        radius = max(1, min(horizontal, vertical, ideal))
+        let horizontal = size.width * 0.39 / max(abs(p.x), 0.045)
+        let vertical = size.height * 0.29 / max(abs(p.y), 0.045)
+        let ideal = min(size.width, size.height) * 0.72
+        // Nearby capitals still need space between both endpoints.
+        let usable = max(ideal, 58 / max(0.04, hypot(p.x, p.y)))
+        radius = max(1, min(horizontal, vertical, usable))
         let dx = radius * p.x, dy = radius * p.y
         start = CGPoint(x: size.width / 2 - dx, y: size.height / 2 - dy)
         end = CGPoint(x: size.width / 2 + dx, y: size.height / 2 + dy)
@@ -83,13 +85,17 @@ struct MemoryMap: View {
         }
         .task {
             guard !reduceMotion else { progress = 1; return }
+            // Let SwiftUI display the newly selected memory before takeoff.
+            try? await Task.sleep(for: .milliseconds(200))
+            guard !Task.isCancelled else { return }
             withAnimation(.easeInOut(duration: 2.7)) { progress = 1 }
         }
     }
 
     private func cityLights(_ camera: FlightCamera) -> some View {
-        Canvas { context, size in
-            for trip in Trip.samples {
+        let trips = Trip.samples
+        return Canvas { context, size in
+            for trip in trips {
                 for city in trip.cities {
                     guard let p = camera.point(city), p.y > 20, p.y < size.height - 20,
                           p.x > 0, p.x < size.width,
@@ -144,8 +150,11 @@ private struct FlightTrace: View, Animatable {
     }
 
     var body: some View {
-        let control = CGPoint(x: (start.x + end.x) / 2,
-                              y: min(start.y, end.y) - min(68, abs(end.x - start.x) * 0.6))
+        let horizontal = abs(end.x - start.x)
+        let vertical = abs(end.y - start.y)
+        let bend = min(70, max(0, vertical - horizontal) * 0.5)
+        let control = CGPoint(x: (start.x + end.x) / 2 + bend,
+                              y: (start.y + end.y) / 2 - min(84, horizontal * 0.58))
         let tint = Color(hex: 0xA5EAFF)
         // A partial quadratic Bézier keeps the plane exactly tangent to its wake.
         let a = interpolate(start, control, progress)
