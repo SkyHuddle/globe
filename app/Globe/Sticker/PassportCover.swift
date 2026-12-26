@@ -17,53 +17,78 @@ struct PassportCover: View, Animatable {
             let trim = min(w, h * 0.72)
             let spine = RoundedRectangle(cornerRadius: 14)
             let gleam = sin(.pi * turn)
-            if turn < 0.65 {
+            let sweep = Double(turn) * 2.7 - 0.18
+            // Fade the unprinted lining only after the board clears the page.
+            if turn < 0.75 {
                 ZStack {
-                    spine.fill(LinearGradient(
-                        colors: [Color(hex: 0x1C4995), Color(hex: 0x123875), Color(hex: 0x062453)],
-                        startPoint: .topLeading, endPoint: .bottomTrailing))
-                    Weave()
-                    LinearGradient(colors: [.black.opacity(0.5), .white.opacity(0.12), .clear],
-                                   startPoint: .leading, endPoint: UnitPoint(x: 0.045, y: 0.5))
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(lineWidth: 1.35).padding(trim * 0.04)
-                        RoundedRectangle(cornerRadius: 10)
-                            .stroke(style: StrokeStyle(lineWidth: 0.9, lineCap: .round, dash: [3, 1.5]))
-                            .padding(trim * 0.052)
-                        Text("PASSPORT")
-                            .font(.system(size: trim * 0.092, weight: .bold, design: .rounded))
-                            .tracking(trim * 0.009)
-                            .position(x: w / 2, y: h * 0.20)
-                        CompassRose()
-                            .stroke(lineWidth: trim * 0.003)
-                            .frame(width: trim * 0.56, height: trim * 0.56)
-                        Image(systemName: "airplane")
-                            .font(.system(size: trim * 0.2))
-                            .rotationEffect(.degrees(-45))
-                            .shadow(color: Color(hex: 0x061B48), radius: 3, y: 2)
-                        Text("WORLD TRAVELLER")
-                            .font(.system(size: trim * 0.035, weight: .semibold))
-                            .tracking(trim * 0.008)
-                            .position(x: w / 2, y: h * 0.83)
+                    if turn < 0.5 {
+                        board(w: w, h: h, trim: trim, sweep: sweep)
+                    } else {
+                        Color(hex: 0x0B2C60)
+                        spine.fill(Color(hex: 0xE7DECA)).padding(5)
+                        PaperMarks().foregroundStyle(Color(hex: 0x614B34)).opacity(0.09)
                     }
-                    .foregroundStyle(LinearGradient(
-                        colors: [Color(hex: 0xDF9B41), Color(hex: 0xFFF3B8), Color(hex: 0xD2A052)],
-                        startPoint: .topLeading, endPoint: UnitPoint(x: 1 - turn, y: 0.76)))
-                    .shadow(color: .black.opacity(0.48), radius: 0.6, y: 1)
-                    LinearGradient(colors: [.clear, .yellow.opacity(0.05), .white.opacity(0.3), .clear],
-                                   startPoint: .leading, endPoint: .trailing)
-                        .opacity(Double(gleam))
-                        .offset(x: w * (turn * 3.8 - 1))
                 }
+                .overlay {
+                    LinearGradient(stops: [
+                        .init(color: .black.opacity(0.52), location: 0),
+                        .init(color: .white.opacity(0.15), location: 0.022),
+                        .init(color: .black.opacity(0.25), location: 0.035),
+                        .init(color: .clear, location: 0.058)
+                    ], startPoint: .leading, endPoint: .trailing)
+                }
+                .overlay { spine.strokeBorder(.white.opacity(0.2), lineWidth: 0.7) }
                 .clipShape(spine)
-                .shadow(color: .black.opacity(0.4), radius: gleam * 14, x: gleam * 13, y: 2)
-                .rotation3DEffect(.degrees(-175 * Double(turn)), axis: (x: 0, y: 1, z: 0),
-                                  anchor: .leading, perspective: 0.42)
-                .opacity(min(1, max(0, Double((0.65 - turn) * 8))))
+                .compositingGroup()
+                .shadow(color: .black.opacity(0.46), radius: 1 + gleam * 11, x: gleam * 15, y: 2)
+                .rotation3DEffect(.degrees(-180 * Double(turn)), axis: (x: 0, y: 1, z: 0),
+                                  anchor: .leading, perspective: 0.34)
+                .opacity(min(1, max(0, Double((0.75 - turn) * 6))))
             }
         }
         .accessibilityHidden(true)
+    }
+
+    private func board(w: CGFloat, h: CGFloat, trim: CGFloat, sweep: Double) -> some View {
+        ZStack {
+            Rectangle().fill(LinearGradient(
+                colors: [Color(hex: 0x1C4995), Color(hex: 0x123875), Color(hex: 0x062453)],
+                startPoint: .topLeading, endPoint: .bottomTrailing))
+            Weave()
+            ZStack {
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(lineWidth: 1.35).padding(trim * 0.04)
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(style: StrokeStyle(lineWidth: 0.9, lineCap: .round, dash: [3, 1.5]))
+                    .padding(trim * 0.052)
+                Text("PASSPORT")
+                    .font(.system(size: trim * 0.092, weight: .bold, design: .rounded))
+                    .tracking(trim * 0.009)
+                    .position(x: w / 2, y: h * 0.20)
+                CompassRose()
+                    .stroke(lineWidth: trim * 0.003)
+                    .frame(width: trim * 0.56, height: trim * 0.56)
+                Image(systemName: "airplane")
+                    .font(.system(size: trim * 0.2))
+                    .rotationEffect(.degrees(-45))
+                    .shadow(color: Color(hex: 0x061B48), radius: 3, y: 2)
+                Text("WORLD TRAVELLER")
+                    .font(.system(size: trim * 0.035, weight: .semibold))
+                    .tracking(trim * 0.008)
+                    .position(x: w / 2, y: h * 0.83)
+            }
+            // A continuous gold foil highlight confined to the ink.
+            .foregroundStyle(LinearGradient(
+                colors: [Color(hex: 0xBF8136), Color(hex: 0xFFE08A),
+                         Color(hex: 0xFFFACE), Color(hex: 0xE6AC4B),
+                         Color(hex: 0xFFE496)],
+                startPoint: UnitPoint(x: sweep - 0.35, y: 0),
+                endPoint: UnitPoint(x: sweep + 1, y: 0.85)))
+            .shadow(color: .black.opacity(0.55), radius: 0.55, y: 1)
+            LinearGradient(colors: [.clear, .white.opacity(0.08), .clear],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+                .offset(x: w * (turn * 5 - 1.25))
+        }
     }
 }
 
