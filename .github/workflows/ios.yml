@@ -33,7 +33,7 @@ jobs:
         run: |
           xcrun swiftc -parse-as-library -swift-version 6 -default-isolation MainActor \
             -target arm64-apple-macos26.0 app/Tools/InteractionChecks.swift \
-            app/Globe/Trips.swift app/Globe/World/OrbitCamera.swift \
+            app/Globe/Trips.swift app/Globe/Memories/VisitPhotoStore.swift app/Globe/World/OrbitCamera.swift \
             app/Globe/Memories/FlightPath.swift app/Globe/Sticker/PassportLayout.swift \
             -o "$RUNNER_TEMP/InteractionChecks"
           "$RUNNER_TEMP/InteractionChecks"
@@ -53,7 +53,7 @@ jobs:
           done
           for sdk in iphoneos iphonesimulator; do
             bundle="DerivedData/Build/Products/Release-$sdk/GlobeProof.app"
-            for item in GlobeProof Assets.car default.metallib Earth.jpg Orbit.jpg Trips.json Regions.bin Regions.json Pins.json; do
+            for item in GlobeProof Assets.car default.metallib Earth.jpg Orbit.jpg OrbitLand.jpg OrbitIDs.png Trips.json Regions.bin Regions.json Pins.json; do
               test -s "$bundle/$item" || { echo "::error::Missing $item in $sdk"; exit 1; }
             done
             file "$bundle/GlobeProof"
@@ -74,7 +74,7 @@ jobs:
           path: launch/*.png
           if-no-files-found: error
           retention-days: 7
-      - name: Record assisted placement, globe travel and warm replay
+      - name: Capture first arrival, timeline and annual recap
         timeout-minutes: 10
         run: app/Tools/smoke.sh DerivedData/Build/Products/Release-iphonesimulator/GlobeProof.app motion
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -83,10 +83,9 @@ jobs:
           name: Motion-review
           path: |
             launch/*.mp4
-            launch/cover.png
-            launch/placed.png
-            launch/peel.png
-            launch/orbit.png
-            launch/replay.png
+            launch/arrival.png
+            launch/recap.png
+            launch/timeline.png
+            launch/ticket.png
           if-no-files-found: ignore
           retention-days: 7

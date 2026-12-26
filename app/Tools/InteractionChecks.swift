@@ -6,6 +6,7 @@ struct InteractionChecks {
     static func main() throws {
         let data = try Data(contentsOf: URL(fileURLWithPath: "app/Globe/Resources/Trips.json"))
         let trips = try JSONDecoder().decode([Trip].self, from: data)
+        try checkJournal(trips)
         let cities = trips.flatMap(\.cities)
         let origin = trips.last!.city
         precondition(origin.name == "New York")
@@ -39,6 +40,62 @@ struct InteractionChecks {
             }
         }
         print("Passed city selection, orbit, flight, date line and passport checks across \(viewports.count) sizes")
+    }
+
+    private static func checkJournal(_ trips: [Trip]) throws {
+        let japan = trips.first { $0.id == "JP" }!
+        let tokyo = japan.focusing(japan.city)
+        let kyoto = japan.focusing(japan.cities.first { $0.name == "Kyoto" }!)
+        let portugal = trips.first { $0.id == "PT" }!
+        let spring = VisitDay(Date(timeIntervalSince1970: 1_745_100_000))
+        let winter = VisitDay(Date(timeIntervalSince1970: 1_767_700_000))
+        precondition(winter.year > spring.year)
+        var book = Journal()
+        precondition(book.isValid && book.entries.isEmpty && OrbitInk.mask([]) == 0)
+        precondition(book.add(tokyo, day: spring))
+        precondition(!book.add(tokyo, day: winter))
+        precondition(book.waiting == ["JP"] && book.placed.isEmpty)
+        let data = try JSONEncoder().encode(book)
+        let resumed = try JSONDecoder().decode(Journal.self, from: data)
+        precondition(resumed == book && resumed.isValid)
+        book.place(true, code: "JP")
+        book.place(true, code: "JP")
+        precondition(book.add(kyoto, day: winter))
+        precondition(book.waiting.isEmpty && book.placed == ["JP"])
+        precondition(book.add(portugal, day: winter))
+        let individual = book.sequence(from: trips)
+        let countries = Journal.countries(in: individual)
+        precondition(individual.count == 3 && countries.count == 2)
+        let newest = countries.first { $0.id == "JP" }!
+        precondition(newest.city.id == kyoto.city.id && newest.year == winter.year)
+        precondition(newest.focusing(newest.cities.last!).year == spring.year)
+        let recap = MemoryYear(year: winter.year, itinerary: individual, personal: true)
+        precondition(recap.cityCount == 2 && recap.countryCount == 2)
+        let sample = MemoryYear(year: 2025, itinerary: trips, personal: false)
+        precondition(sample.countryCount == 2 && sample.cityCount == 24)
+        precondition(OrbitInk.mask(trips) == (1 << 20) - 1)
+        let ink = OrbitInk.mask(countries)
+        precondition(ink.nonzeroBitCount == 2)
+        precondition(OrbitInk.parameters(mask: ink, target: "JP", progress: 0, zoom: 5).y > 0)
+        precondition(OrbitInk.parameters(mask: ink, target: "JP", progress: 1, zoom: 5).y == 0)
+        book.place(false, code: "JP")
+        precondition(book.waiting == ["JP", "PT"])
+        book.remove(tokyo)
+        precondition(book.waiting.first == "JP")
+        book.remove(kyoto)
+        precondition(book.waiting == ["PT"] && book.isValid)
+        for count in 1...20 {
+            for trip in trips {
+                let page = PassportLayout(size: CGSize(width: 375, height: 580),
+                                          paperHeight: 62, count: count, index: count - 1, code: trip.id)
+                precondition(page.page.contains(page.target) && page.width > 0)
+                precondition(page.width * page.cut.aspect < page.cell.height && page.cut.travel > 0)
+            }
+        }
+        let photo = URL(fileURLWithPath: "app/Globe/Resources/Orbit.jpg")
+        let converted = try VisitPhotoStore.thumbnail(from: photo)
+        precondition(converted.starts(with: [0xFF, 0xD8]) && converted.count > 1024)
+        print("Verified journal restore, deduplication, years, placement, all vinyl shapes, geography and image conversion")
     }
 
     private static func checkOrbit(_ city: City, size: CGSize) {

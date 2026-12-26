@@ -12,8 +12,8 @@ print(next((d for d in phones if d["name"] == "iPhone 17"), phones[0])["udid"])
 # A slow video encoder should never prevent review of the main screens.
 case "${2:-all}" in
     screens) tabs=(passport places night map) ;;
-    motion) tabs=(peel orbit replay cover placed) ;;
-    all) tabs=(passport places night map peel orbit replay cover placed) ;;
+    motion) tabs=(arrival ticket timeline recap) ;;
+    all) tabs=(passport places night map arrival ticket timeline recap) ;;
     *) echo "Expected screens, motion or all" >&2; exit 2 ;;
 esac
 if [[ ${2:-all} != motion ]]; then
@@ -22,19 +22,18 @@ if [[ ${2:-all} != motion ]]; then
 fi
 mkdir -p launch
 for tab in "${tabs[@]}"; do
-    flags=(-startTab "$tab" -showNightFlight NO)
+    flags=(-startTab "$tab" -sampleBook YES)
     case "$tab" in
-        night) flags=(-startTab places -showNightFlight YES) ;;
-        replay) flags=(-startTab places -showNightFlight YES -previewMotion YES) ;;
-        cover) flags=(-startTab passport -showCover YES) ;;
-        placed) flags=(-startTab passport -stickerPlaced YES) ;;
-        peel) flags=(-startTab passport -previewMotion YES) ;;
-        orbit) flags=(-startTab map -previewOrbit YES) ;;
+        night) flags=(-startTab places -sampleBook YES -showNightFlight YES) ;;
+        recap) flags=(-startTab places -sampleBook YES -showNightFlight YES -previewRecap YES) ;;
+        timeline) flags=(-startTab places -sampleBook YES -showNightFlight YES -previewTimeline YES) ;;
+        arrival) flags=(-startTab map -previewArrival YES) ;;
+        ticket) flags=(-startTab places -previewPersonal YES) ;;
     esac
     # Optional real-time footage for motion review. Video support depends
     # on the host. The launch and still image checks remain mandatory.
     recorder=""
-    if [[ $tab == replay || $tab == peel || $tab == orbit ]]; then
+    if [[ $tab == arrival ]]; then
         xcrun simctl io "$device" recordVideo --codec=h264 "launch/$tab.mp4" &
         recorder=$!
         sleep 1
@@ -43,7 +42,8 @@ for tab in "${tabs[@]}"; do
     echo "$tab $result"
     pid=${result##*: }
     case "$tab" in
-        map|orbit|replay) sleep 22 ;;
+        map|night|timeline|recap) sleep 22 ;;
+        arrival) sleep 32 ;;
         *) sleep 12 ;;
     esac
     if [[ -n "$recorder" ]] && kill -0 "$recorder" 2>/dev/null; then
