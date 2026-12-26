@@ -1,0 +1,1019 @@
+[
+  {
+    "id": "AU",
+    "country": "Australia",
+    "year": 2026,
+    "month": 4,
+    "cities": [
+      {
+        "name": "Sydney",
+        "latitude": -33.87,
+        "longitude": 151.21
+      }
+    ]
+  },
+  {
+    "id": "PT",
+    "country": "Portugal",
+    "year": 2025,
+    "month": 5,
+    "cities": [
+      {
+        "name": "Lisbon",
+        "latitude": 38.72,
+        "longitude": -9.14
+      },
+      {
+        "name": "Porto",
+        "latitude": 41.16,
+        "longitude": -8.63
+      },
+      {
+        "name": "Faro",
+        "latitude": 37.02,
+        "longitude": -7.93
+      },
+      {
+        "name": "Évora",
+        "latitude": 38.57,
+        "longitude": -7.91
+      },
+      {
+        "name": "Coimbra",
+        "latitude": 40.2,
+        "longitude": -8.41
+      }
+    ]
+  },
+  {
+    "id": "JP",
+    "country": "Japan",
+    "year": 2025,
+    "month": 3,
+    "cities": [
+      {
+        "name": "Tokyo",
+        "latitude": 35.68,
+        "longitude": 139.69
+      },
+      {
+        "name": "Kyoto",
+        "latitude": 35.01,
+        "longitude": 135.77
+      },
+      {
+        "name": "Osaka",
+        "latitude": 34.69,
+        "longitude": 135.5
+      },
+      {
+        "name": "Nara",
+        "latitude": 34.69,
+        "longitude": 135.8
+      },
+      {
+        "name": "Kobe",
+        "latitude": 34.69,
+        "longitude": 135.2
+      },
+      {
+        "name": "Hiroshima",
+        "latitude": 34.39,
+        "longitude": 132.46
+      },
+      {
+        "name": "Himeji",
+        "latitude": 34.82,
+        "longitude": 134.69
+      },
+      {
+        "name": "Fukuoka",
+        "latitude": 33.59,
+        "longitude": 130.4
+      },
+      {
+        "name": "Nagasaki",
+        "latitude": 32.75,
+        "longitude": 129.88
+      },
+      {
+        "name": "Nagoya",
+        "latitude": 35.18,
+        "longitude": 136.91
+      },
+      {
+        "name": "Sapporo",
+        "latitude": 43.06,
+        "longitude": 141.35
+      },
+      {
+        "name": "Hakodate",
+        "latitude": 41.77,
+        "longitude": 140.73
+      },
+      {
+        "name": "Sendai",
+        "latitude": 38.27,
+        "longitude": 140.87
+      },
+      {
+        "name": "Kanazawa",
+        "latitude": 36.56,
+        "longitude": 136.66
+      },
+      {
+        "name": "Matsumoto",
+        "latitude": 36.24,
+        "longitude": 137.97
+      },
+      {
+        "name": "Yokohama",
+        "latitude": 35.44,
+        "longitude": 139.64
+      },
+      {
+        "name": "Kamakura",
+        "latitude": 35.32,
+        "longitude": 139.55
+      },
+      {
+        "name": "Naha",
+        "latitude": 26.21,
+        "longitude": 127.68
+      },
+      {
+        "name": "Aomori",
+        "latitude": 40.82,
+        "longitude": 140.74
+      }
+    ]
+  },
+  {
+    "id": "IS",
+    "country": "Iceland",
+    "year": 2024,
+    "month": 10,
+    "cities": [
+      {
+        "name": "Reykjavík",
+        "latitude": 64.15,
+        "longitude": -21.94
+      },
+      {
+        "name": "Akureyri",
+        "latitude": 65.68,
+        "longitude": -18.1
+      },
+      {
+        "name": "Höfn",
+        "latitude": 64.25,
+        "longitude": -15.21
+      },
+      {
+        "name": "Vík",
+        "latitude": 63.42,
+        "longitude": -19.0
+      }
+    ]
+  },
+  {
+    "id": "MX",
+    "country": "Mexico",
+    "year": 2024,
+    "month": 8,
+    "cities": [
+      {
+        "name": "Mexico City",
+        "latitude": 19.43,
+        "longitude": -99.13
+      },
+      {
+        "name": "Oaxaca",
+        "latitude": 17.07,
+        "longitude": -96.72
+      },
+      {
+        "name": "Guadalajara",
+        "latitude": 20.67,
+        "longitude": -103.35
+      },
+      {
+        "name": "Cancún",
+        "latitude": 21.16,
+        "longitude": -86.85
+      },
+      {
+        "name": "Mérida",
+        "latitude": 20.97,
+        "longitude": -89.62
+      },
+      {
+        "name": "Monterrey",
+        "latitude": 25.68,
+        "longitude": -100.32
+      },
+      {
+        "name": "Puebla",
+        "latitude": 19.04,
+        "longitude": -98.2
+      },
+      {
+        "name": "Tulum",
+        "latitude": 20.21,
+        "longitude": -87.46
+      },
+      {
+        "name": "León",
+        "latitude": 21.12,
+        "longitude": -101.68
+      },
+      {
+        "name": "Veracruz",
+        "latitude": 19.17,
+        "longitude": -96.13
+      }
+    ]
+  },
+  {
+    "id": "PE",
+    "country": "Peru",
+    "year": 2024,
+    "month": 7,
+    "cities": [
+      {
+        "name": "Lima",
+        "latitude": -12.05,
+        "longitude": -77.04
+      },
+      {
+        "name": "Cusco",
+        "latitude": -13.52,
+        "longitude": -71.97
+      },
+      {
+        "name": "Arequipa",
+        "latitude": -16.4,
+        "longitude": -71.53
+      },
+      {
+        "name": "Trujillo",
+        "latitude": -8.11,
+        "longitude": -79.03
+      }
+    ]
+  },
+  {
+    "id": "BR",
+    "country": "Brazil",
+    "year": 2024,
+    "month": 6,
+    "cities": [
+      {
+        "name": "Rio de Janeiro",
+        "latitude": -22.91,
+        "longitude": -43.17
+      },
+      {
+        "name": "São Paulo",
+        "latitude": -23.55,
+        "longitude": -46.63
+      },
+      {
+        "name": "Brasília",
+        "latitude": -15.78,
+        "longitude": -47.93
+      },
+      {
+        "name": "Manaus",
+        "latitude": -3.12,
+        "longitude": -60.02
+      },
+      {
+        "name": "Salvador",
+        "latitude": -12.97,
+        "longitude": -38.5
+      },
+      {
+        "name": "Recife",
+        "latitude": -8.05,
+        "longitude": -34.88
+      }
+    ]
+  },
+  {
+    "id": "MA",
+    "country": "Morocco",
+    "year": 2024,
+    "month": 5,
+    "cities": [
+      {
+        "name": "Marrakesh",
+        "latitude": 31.63,
+        "longitude": -7.98
+      },
+      {
+        "name": "Casablanca",
+        "latitude": 33.57,
+        "longitude": -7.59
+      },
+      {
+        "name": "Tangier",
+        "latitude": 35.76,
+        "longitude": -5.83
+      },
+      {
+        "name": "Fez",
+        "latitude": 34.02,
+        "longitude": -5.01
+      },
+      {
+        "name": "Rabat",
+        "latitude": 34.02,
+        "longitude": -6.84
+      },
+      {
+        "name": "Essaouira",
+        "latitude": 31.51,
+        "longitude": -9.77
+      }
+    ]
+  },
+  {
+    "id": "ES",
+    "country": "Spain",
+    "year": 2024,
+    "month": 4,
+    "cities": [
+      {
+        "name": "Madrid",
+        "latitude": 40.42,
+        "longitude": -3.7
+      },
+      {
+        "name": "Barcelona",
+        "latitude": 41.38,
+        "longitude": 2.17
+      },
+      {
+        "name": "Valencia",
+        "latitude": 39.47,
+        "longitude": -0.38
+      },
+      {
+        "name": "Bilbao",
+        "latitude": 43.26,
+        "longitude": -2.94
+      },
+      {
+        "name": "Seville",
+        "latitude": 37.39,
+        "longitude": -5.99
+      },
+      {
+        "name": "Granada",
+        "latitude": 37.18,
+        "longitude": -3.6
+      },
+      {
+        "name": "Málaga",
+        "latitude": 36.72,
+        "longitude": -4.42
+      }
+    ]
+  },
+  {
+    "id": "FR",
+    "country": "France",
+    "year": 2024,
+    "month": 3,
+    "cities": [
+      {
+        "name": "Paris",
+        "latitude": 48.86,
+        "longitude": 2.35
+      },
+      {
+        "name": "Nice",
+        "latitude": 43.71,
+        "longitude": 7.26
+      },
+      {
+        "name": "Marseille",
+        "latitude": 43.3,
+        "longitude": 5.37
+      },
+      {
+        "name": "Lyon",
+        "latitude": 45.76,
+        "longitude": 4.84
+      },
+      {
+        "name": "Strasbourg",
+        "latitude": 48.58,
+        "longitude": 7.75
+      },
+      {
+        "name": "Bordeaux",
+        "latitude": 44.84,
+        "longitude": -0.58
+      },
+      {
+        "name": "Nantes",
+        "latitude": 47.22,
+        "longitude": -1.55
+      },
+      {
+        "name": "Lille",
+        "latitude": 50.63,
+        "longitude": 3.06
+      },
+      {
+        "name": "Toulouse",
+        "latitude": 43.6,
+        "longitude": 1.44
+      },
+      {
+        "name": "Dijon",
+        "latitude": 47.32,
+        "longitude": 5.04
+      },
+      {
+        "name": "Cannes",
+        "latitude": 43.55,
+        "longitude": 7.02
+      },
+      {
+        "name": "Rouen",
+        "latitude": 49.44,
+        "longitude": 1.1
+      },
+      {
+        "name": "Reims",
+        "latitude": 49.26,
+        "longitude": 4.03
+      }
+    ]
+  },
+  {
+    "id": "GB",
+    "country": "United Kingdom",
+    "year": 2024,
+    "month": 2,
+    "cities": [
+      {
+        "name": "London",
+        "latitude": 51.51,
+        "longitude": -0.13
+      },
+      {
+        "name": "Bath",
+        "latitude": 51.38,
+        "longitude": -2.36
+      },
+      {
+        "name": "Edinburgh",
+        "latitude": 55.95,
+        "longitude": -3.19
+      },
+      {
+        "name": "Glasgow",
+        "latitude": 55.86,
+        "longitude": -4.25
+      },
+      {
+        "name": "Cardiff",
+        "latitude": 51.48,
+        "longitude": -3.18
+      },
+      {
+        "name": "Manchester",
+        "latitude": 53.48,
+        "longitude": -2.24
+      },
+      {
+        "name": "Liverpool",
+        "latitude": 53.41,
+        "longitude": -2.99
+      },
+      {
+        "name": "Brighton",
+        "latitude": 50.82,
+        "longitude": -0.14
+      },
+      {
+        "name": "Belfast",
+        "latitude": 54.6,
+        "longitude": -5.93
+      },
+      {
+        "name": "York",
+        "latitude": 53.96,
+        "longitude": -1.08
+      }
+    ]
+  },
+  {
+    "id": "NL",
+    "country": "Netherlands",
+    "year": 2023,
+    "month": 12,
+    "cities": [
+      {
+        "name": "Amsterdam",
+        "latitude": 52.37,
+        "longitude": 4.9
+      },
+      {
+        "name": "Rotterdam",
+        "latitude": 51.92,
+        "longitude": 4.48
+      },
+      {
+        "name": "Utrecht",
+        "latitude": 52.09,
+        "longitude": 5.12
+      }
+    ]
+  },
+  {
+    "id": "DE",
+    "country": "Germany",
+    "year": 2023,
+    "month": 11,
+    "cities": [
+      {
+        "name": "Berlin",
+        "latitude": 52.52,
+        "longitude": 13.4
+      },
+      {
+        "name": "Hamburg",
+        "latitude": 53.55,
+        "longitude": 9.99
+      },
+      {
+        "name": "Munich",
+        "latitude": 48.14,
+        "longitude": 11.58
+      },
+      {
+        "name": "Cologne",
+        "latitude": 50.94,
+        "longitude": 6.96
+      },
+      {
+        "name": "Frankfurt",
+        "latitude": 50.11,
+        "longitude": 8.68
+      },
+      {
+        "name": "Dresden",
+        "latitude": 51.05,
+        "longitude": 13.74
+      }
+    ]
+  },
+  {
+    "id": "IT",
+    "country": "Italy",
+    "year": 2023,
+    "month": 9,
+    "cities": [
+      {
+        "name": "Rome",
+        "latitude": 41.9,
+        "longitude": 12.5
+      },
+      {
+        "name": "Florence",
+        "latitude": 43.77,
+        "longitude": 11.25
+      },
+      {
+        "name": "Venice",
+        "latitude": 45.44,
+        "longitude": 12.32
+      },
+      {
+        "name": "Naples",
+        "latitude": 40.85,
+        "longitude": 14.26
+      },
+      {
+        "name": "Milan",
+        "latitude": 45.46,
+        "longitude": 9.19
+      },
+      {
+        "name": "Pisa",
+        "latitude": 43.72,
+        "longitude": 10.4
+      },
+      {
+        "name": "Turin",
+        "latitude": 45.07,
+        "longitude": 7.69
+      },
+      {
+        "name": "Palermo",
+        "latitude": 38.12,
+        "longitude": 13.36
+      },
+      {
+        "name": "Bologna",
+        "latitude": 44.5,
+        "longitude": 11.34
+      }
+    ]
+  },
+  {
+    "id": "GR",
+    "country": "Greece",
+    "year": 2023,
+    "month": 8,
+    "cities": [
+      {
+        "name": "Athens",
+        "latitude": 37.98,
+        "longitude": 23.73
+      },
+      {
+        "name": "Thessaloniki",
+        "latitude": 40.64,
+        "longitude": 22.94
+      },
+      {
+        "name": "Rhodes",
+        "latitude": 36.44,
+        "longitude": 28.22
+      },
+      {
+        "name": "Heraklion",
+        "latitude": 35.34,
+        "longitude": 25.14
+      },
+      {
+        "name": "Patras",
+        "latitude": 38.25,
+        "longitude": 21.73
+      }
+    ]
+  },
+  {
+    "id": "BS",
+    "country": "Bahamas",
+    "year": 2023,
+    "month": 7,
+    "cities": [
+      {
+        "name": "Nassau",
+        "latitude": 25.04,
+        "longitude": -77.35
+      },
+      {
+        "name": "Freeport",
+        "latitude": 26.53,
+        "longitude": -78.7
+      },
+      {
+        "name": "George Town",
+        "latitude": 23.52,
+        "longitude": -75.79
+      },
+      {
+        "name": "Marsh Harbour",
+        "latitude": 26.54,
+        "longitude": -77.06
+      },
+      {
+        "name": "Dunmore Town",
+        "latitude": 25.5,
+        "longitude": -76.64
+      }
+    ]
+  },
+  {
+    "id": "CR",
+    "country": "Costa Rica",
+    "year": 2023,
+    "month": 6,
+    "cities": [
+      {
+        "name": "San José",
+        "latitude": 9.93,
+        "longitude": -84.09
+      },
+      {
+        "name": "Liberia",
+        "latitude": 10.63,
+        "longitude": -85.44
+      },
+      {
+        "name": "Cartago",
+        "latitude": 9.86,
+        "longitude": -83.92
+      },
+      {
+        "name": "Alajuela",
+        "latitude": 10.02,
+        "longitude": -84.21
+      },
+      {
+        "name": "Limón",
+        "latitude": 9.99,
+        "longitude": -83.04
+      },
+      {
+        "name": "Puntarenas",
+        "latitude": 9.98,
+        "longitude": -84.84
+      }
+    ]
+  },
+  {
+    "id": "CO",
+    "country": "Colombia",
+    "year": 2023,
+    "month": 5,
+    "cities": [
+      {
+        "name": "Bogotá",
+        "latitude": 4.71,
+        "longitude": -74.07
+      },
+      {
+        "name": "Medellín",
+        "latitude": 6.24,
+        "longitude": -75.58
+      },
+      {
+        "name": "Cali",
+        "latitude": 3.45,
+        "longitude": -76.53
+      },
+      {
+        "name": "Cartagena",
+        "latitude": 10.4,
+        "longitude": -75.51
+      },
+      {
+        "name": "Santa Marta",
+        "latitude": 11.24,
+        "longitude": -74.21
+      },
+      {
+        "name": "Barranquilla",
+        "latitude": 10.97,
+        "longitude": -74.78
+      }
+    ]
+  },
+  {
+    "id": "CA",
+    "country": "Canada",
+    "year": 2023,
+    "month": 4,
+    "cities": [
+      {
+        "name": "Toronto",
+        "latitude": 43.65,
+        "longitude": -79.38
+      },
+      {
+        "name": "Ottawa",
+        "latitude": 45.42,
+        "longitude": -75.7
+      },
+      {
+        "name": "Montréal",
+        "latitude": 45.5,
+        "longitude": -73.57
+      },
+      {
+        "name": "Québec City",
+        "latitude": 46.81,
+        "longitude": -71.21
+      },
+      {
+        "name": "Halifax",
+        "latitude": 44.65,
+        "longitude": -63.57
+      },
+      {
+        "name": "Banff",
+        "latitude": 51.18,
+        "longitude": -115.57
+      },
+      {
+        "name": "Vancouver",
+        "latitude": 49.28,
+        "longitude": -123.12
+      },
+      {
+        "name": "Victoria",
+        "latitude": 48.43,
+        "longitude": -123.37
+      }
+    ]
+  },
+  {
+    "id": "US",
+    "country": "United States",
+    "year": 2023,
+    "month": 1,
+    "cities": [
+      {
+        "name": "New York",
+        "latitude": 40.75,
+        "longitude": -73.98,
+        "region": "US-NY"
+      },
+      {
+        "name": "Buffalo",
+        "latitude": 42.89,
+        "longitude": -78.88,
+        "region": "US-NY"
+      },
+      {
+        "name": "Boston",
+        "latitude": 42.36,
+        "longitude": -71.06,
+        "region": "US-MA"
+      },
+      {
+        "name": "Chicago",
+        "latitude": 41.88,
+        "longitude": -87.63,
+        "region": "US-IL"
+      },
+      {
+        "name": "Philadelphia",
+        "latitude": 39.95,
+        "longitude": -75.17,
+        "region": "US-PA"
+      },
+      {
+        "name": "Pittsburgh",
+        "latitude": 40.44,
+        "longitude": -79.99,
+        "region": "US-PA"
+      },
+      {
+        "name": "Miami",
+        "latitude": 25.76,
+        "longitude": -80.19,
+        "region": "US-FL"
+      },
+      {
+        "name": "Orlando",
+        "latitude": 28.54,
+        "longitude": -81.38,
+        "region": "US-FL"
+      },
+      {
+        "name": "Atlanta",
+        "latitude": 33.75,
+        "longitude": -84.39,
+        "region": "US-GA"
+      },
+      {
+        "name": "New Orleans",
+        "latitude": 29.95,
+        "longitude": -90.07,
+        "region": "US-LA"
+      },
+      {
+        "name": "Houston",
+        "latitude": 29.76,
+        "longitude": -95.37,
+        "region": "US-TX"
+      },
+      {
+        "name": "Austin",
+        "latitude": 30.27,
+        "longitude": -97.74,
+        "region": "US-TX"
+      },
+      {
+        "name": "Dallas",
+        "latitude": 32.78,
+        "longitude": -96.8,
+        "region": "US-TX"
+      },
+      {
+        "name": "Denver",
+        "latitude": 39.74,
+        "longitude": -104.99,
+        "region": "US-CO"
+      },
+      {
+        "name": "Seattle",
+        "latitude": 47.61,
+        "longitude": -122.33,
+        "region": "US-WA"
+      },
+      {
+        "name": "Portland",
+        "latitude": 45.52,
+        "longitude": -122.68,
+        "region": "US-OR"
+      },
+      {
+        "name": "Los Angeles",
+        "latitude": 34.05,
+        "longitude": -118.24,
+        "region": "US-CA"
+      },
+      {
+        "name": "San Francisco",
+        "latitude": 37.77,
+        "longitude": -122.42,
+        "region": "US-CA"
+      },
+      {
+        "name": "San Diego",
+        "latitude": 32.72,
+        "longitude": -117.16,
+        "region": "US-CA"
+      },
+      {
+        "name": "Sacramento",
+        "latitude": 38.58,
+        "longitude": -121.49,
+        "region": "US-CA"
+      },
+      {
+        "name": "Phoenix",
+        "latitude": 33.45,
+        "longitude": -112.07,
+        "region": "US-AZ"
+      },
+      {
+        "name": "Tucson",
+        "latitude": 32.22,
+        "longitude": -110.97,
+        "region": "US-AZ"
+      },
+      {
+        "name": "Las Vegas",
+        "latitude": 36.17,
+        "longitude": -115.14,
+        "region": "US-NV"
+      },
+      {
+        "name": "Salt Lake City",
+        "latitude": 40.76,
+        "longitude": -111.89,
+        "region": "US-UT"
+      },
+      {
+        "name": "Detroit",
+        "latitude": 42.33,
+        "longitude": -83.05,
+        "region": "US-MI"
+      },
+      {
+        "name": "Nashville",
+        "latitude": 36.16,
+        "longitude": -86.78,
+        "region": "US-TN"
+      },
+      {
+        "name": "Charlotte",
+        "latitude": 35.23,
+        "longitude": -80.84,
+        "region": "US-NC"
+      },
+      {
+        "name": "Charleston",
+        "latitude": 32.78,
+        "longitude": -79.93,
+        "region": "US-SC"
+      },
+      {
+        "name": "Minneapolis",
+        "latitude": 44.98,
+        "longitude": -93.27,
+        "region": "US-MN"
+      },
+      {
+        "name": "Milwaukee",
+        "latitude": 43.04,
+        "longitude": -87.91,
+        "region": "US-WI"
+      },
+      {
+        "name": "Baltimore",
+        "latitude": 39.29,
+        "longitude": -76.61,
+        "region": "US-MD"
+      },
+      {
+        "name": "Santa Fe",
+        "latitude": 35.69,
+        "longitude": -105.94,
+        "region": "US-NM"
+      }
+    ]
+  }
+]
