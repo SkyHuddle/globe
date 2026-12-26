@@ -17,82 +17,139 @@ extension Color {
     }
 }
 
-private enum Page: String { case map, places, passport }
+private enum Page: String, CaseIterable {
+    case map, places, passport
 
-private struct PrototypeTabs: View {
-    // Lets each proof open directly in Simulator without saving any user state.
-    @State private var page = Page(rawValue: UserDefaults.standard.string(forKey: "startTab") ?? "") ?? .map
-    @State private var site: InspectionSite?
-
-    var body: some View {
-        TabView(selection: $page) {
-            Tab("Map", systemImage: "globe.americas.fill", value: .map) {
-                GlobeView(site: $site)
-            }
-            Tab("Places", systemImage: "mappin.and.ellipse", value: .places) {
-                CloseUps { selection in
-                    site = selection
-                    page = .map
-                }
-            }
-            Tab("Passport", systemImage: "book.closed.fill", value: .passport) {
-                StickerView()
-            }
+    var icon: String {
+        switch self {
+        case .map: "globe.americas"
+        case .places: "mappin.and.ellipse"
+        case .passport: "book.closed"
         }
-        .tint(.white)
     }
 }
 
-// Just the four inspection points in the stage 1 plan. No saved travel history.
-private struct CloseUps: View {
-    @Environment(\.colorSchemeContrast) private var contrast
-    let select: (InspectionSite) -> Void
+private struct PrototypeTabs: View {
+    @State private var page = Page(rawValue: UserDefaults.standard.string(forKey: "startTab") ?? "") ?? .map
+    @State private var site: Trip?
+    @State private var memory: Trip?
+    @State private var adding = false
+    @State private var placed = false
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Explore the globe up close")
-                        .font(.headline).padding(.bottom, 6)
-                    ForEach(InspectionSite.allCases, id: \.rawValue) { site in
-                        Button { select(site) } label: {
-                            HStack(spacing: 18) {
-                                Image(site.rawValue)
-                                    .resizable().scaledToFit()
-                                    .frame(width: 68, height: 68)
-                                    .shadow(color: .black.opacity(0.35), radius: 4, y: 3)
-                                    .accessibilityHidden(true)
-                                Text(site.rawValue)
-                                    .font(.title3.bold())
-                                Spacer()
-                                Image(systemName: "globe.americas.fill")
-                                    .font(.title2)
-                            }
-                            .padding(14)
-                            .background(
-                                LinearGradient(colors: [Color(hex: 0x0F3C78), Color(hex: 0x13498F)],
-                                               startPoint: .leading, endPoint: .trailing),
-                                in: RoundedRectangle(cornerRadius: 20)
-                            )
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Show \(site.rawValue) on map")
-                    }
-                    Text("Blue Marble: Next Generation by Reto Stöckli, NASA Earth Observatory\nBoundaries by Natural Earth")
-                        .font(.footnote)
-                        .foregroundStyle(contrast == .increased ? Color.white : Color.white.opacity(0.75))
-                        .padding(.top, 14)
-                }
-                .padding()
+        TabView(selection: $page) {
+            Tab("Map", systemImage: Page.map.icon, value: .map) {
+                GlobeView(site: $site, placed: placed,
+                          openPassport: { page = .passport },
+                          openMemories: { memory = $0 },
+                          addPlace: { adding = true })
+                    .toolbar(.hidden, for: .tabBar)
             }
-            .background {
-                Color(hex: 0x0B0C0E).ignoresSafeArea()
-                if contrast != .increased {
-                    LinearGradient(colors: [Color(hex: 0x132C55), .clear],
-                                   startPoint: .top, endPoint: .center).ignoresSafeArea()
-                }
+            Tab("Places", systemImage: Page.places.icon, value: .places) {
+                TripList(show: show, replay: { memory = $0 })
+                    .toolbar(.hidden, for: .tabBar)
             }
-            .navigationTitle("Places")
+            Tab("Passport", systemImage: Page.passport.icon, value: .passport) {
+                StickerView(placed: $placed)
+                    .toolbar(.hidden, for: .tabBar)
+            }
         }
+        .safeAreaInset(edge: .bottom, spacing: 8) {
+            TravelBar(page: $page, placed: placed) { adding = true }
+        }
+        .background(Color(hex: 0x070E1E).ignoresSafeArea())
+        .tint(.white)
+        .sheet(isPresented: $adding) {
+            AddSamplePlace { suggestion in
+                SampleHistory.shared.append(suggestion)
+                adding = false
+                show(suggestion)
+            }
+        }
+        .fullScreenCover(item: $memory) { trip in
+            NightFlightView(trip: trip)
+        }
+        .task {
+            #if targetEnvironment(simulator)
+            if UserDefaults.standard.bool(forKey: "showNightFlight") {
+                memory = Trip.samples.first { $0.id == "PT" }
+            }
+            #endif
+        }
+    }
+
+    private func show(_ trip: Trip) {
+        site = trip
+        page = .map
+    }
+}
+
+private struct TravelBar: View {
+    @Binding var page: Page
+    let placed: Bool
+    let add: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.verticalSizeClass) private var vertical
+    @Namespace private var capsule
+    private var compact: Bool { vertical == .compact }
+
+    var body: some View {
+        HStack(spacing: 14) {
+            HStack(spacing: 0) {
+                ForEach(Page.allCases, id: \.self) { item in
+                    Button { page = item } label: {
+                        VStack(spacing: 4) {
+                            Image(systemName: item.icon)
+                                .symbolVariant(item == page ? .fill : .none)
+                                .font(.title3.weight(.medium))
+                                .frame(height: 23)
+                                .overlay(alignment: .topTrailing) {
+                                    if !placed && item == .passport {
+                                        Circle().fill(Color(hex: 0xFF86C0))
+                                            .frame(width: 9, height: 9)
+                                            .offset(x: 8, y: -2)
+                                    }
+                                }
+                            if !compact {
+                                Text(item.rawValue.capitalized)
+                                    .font(.caption.weight(.semibold))
+                                    .lineLimit(1).minimumScaleFactor(0.65)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: compact ? 39 : 56)
+                        .contentShape(Capsule())
+                        .background {
+                            if item == page {
+                                Capsule().fill(.white.opacity(0.14))
+                                    .matchedGeometryEffect(id: "page", in: capsule)
+                            }
+                        }
+                    }
+                    .foregroundStyle(.white.opacity(item == page ? 1 : 0.8))
+                    .accessibilityLabel(item.rawValue.capitalized)
+                    .accessibilityValue(item == .passport && !placed ? "Sticker waiting" : "")
+                    .accessibilityAddTraits(item == page ? .isSelected : [])
+                }
+            }
+            .padding(5)
+            .glassEffect(.regular.tint(Color(hex: 0x172740).opacity(0.7)), in: Capsule())
+            .animation(reduceMotion ? nil : .spring(duration: 0.34, bounce: 0.17), value: page)
+            Button(action: add) {
+                Image(systemName: "plus")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(Color(hex: 0x10264A))
+                    .frame(width: compact ? 48 : 64, height: compact ? 48 : 64)
+                    .background(.white, in: Circle())
+            }
+            .accessibilityLabel("Add a sample city")
+        }
+        .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: page)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .frame(maxWidth: 490)
+        .padding(.horizontal, 17)
+        .padding(.bottom, compact ? 0 : 5)
     }
 }
