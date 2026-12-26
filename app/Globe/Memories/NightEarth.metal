@@ -7,7 +7,13 @@ using namespace metal;
                                   float3 camera, texture2d<half> atlas) {
     float2 p = (point - size * 0.5f) * float2(1, -1) / camera.z;
     float d = dot(p, p);
-    if (d >= 1.f) return half4(0);
+    // A short falloff outside the limb preserves the silhouette on wider
+    // routes. Measure the halo in screen points at every camera scale.
+    if (d >= 1.f) {
+        float distance = (sqrt(d) - 1.f) * camera.z;
+        float halo = 0.38f * exp(-distance / 7.f) * float(source.a);
+        return half4(half3(0.09h, 0.38h, 0.83h) * half(halo), half(halo));
+    }
     float z = sqrt(1.f - d);
     float s = sin(camera.x), c = cos(camera.x);
     float lat = asin(clamp(p.y*c + z*s, -1.f, 1.f));
@@ -22,10 +28,10 @@ using namespace metal;
     float chroma = max(max(ink.r, ink.g), ink.b) - min(min(ink.r, ink.g), ink.b);
     float slate = 1.f - smoothstep(.15f, .39f, chroma);
     float light = saturate(dot(float3(p, z), normalize(float3(-.61f, .74f, .83f))));
-    float3 rgb = mix(ink * float3(.8f, .85f, .98f), ink * float3(.17f, .29f, .46f),
+    float3 rgb = mix(ink * float3(.72f, .76f, .89f), ink * float3(.17f, .29f, .46f),
                      max(sea, slate));
-    rgb += pow(1.f - z, 3.f) * float3(.27f, .72f, 1.f);
+    rgb += pow(1.f - z, 3.f) * (.36f + .64f * light) * float3(.27f, .72f, 1.f);
     rgb += light * float3(.01f, .05f, .12f);
-    float alpha = (1.f - smoothstep(.99f, 1.f, d)) * float(source.a);
+    float alpha = (1.f - .62f * smoothstep(.989f, 1.f, d)) * float(source.a);
     return half4(half3(rgb * alpha), half(alpha));
 }

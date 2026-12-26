@@ -1,56 +1,10 @@
 import SwiftUI
 
-/// Shares its inverse projection with nightEarth, including antimeridian crossings.
-nonisolated private struct FlightCamera {
-    let latitude: Double
-    let longitude: Double
-    let radius: Double
-    let size: CGSize
-    let start: CGPoint
-    let end: CGPoint
-
-    private static let rad = Double.pi / 180
-
-    init(origin: City, destination: City, size: CGSize) {
-        self.size = size
-        let a = origin.latitude * Self.rad, b = destination.latitude * Self.rad
-        let delta = (destination.longitude - origin.longitude) * Self.rad
-        let x = cos(a) + cos(b) * cos(delta)
-        let y = cos(b) * sin(delta)
-        // Aim at the midpoint on the sphere, rather than averaging longitudes.
-        latitude = atan2(sin(a) + sin(b), hypot(x, y))
-        longitude = origin.longitude * Self.rad + atan2(y, x)
-        let p = Self.project(destination, lat: latitude, lon: longitude)
-        let horizontal = size.width * 0.39 / max(abs(p.x), 0.045)
-        let vertical = size.height * 0.29 / max(abs(p.y), 0.045)
-        let ideal = min(size.width, size.height) * 0.72
-        // Nearby capitals still need space between both endpoints.
-        let usable = max(ideal, 58 / max(0.04, hypot(p.x, p.y)))
-        radius = max(1, min(horizontal, vertical, usable))
-        let dx = radius * p.x, dy = radius * p.y
-        start = CGPoint(x: size.width / 2 - dx, y: size.height / 2 - dy)
-        end = CGPoint(x: size.width / 2 + dx, y: size.height / 2 + dy)
-    }
-
-    private static func project(_ city: City, lat: Double, lon: Double) -> SIMD3<Double> {
-        let a = city.latitude * rad, delta = city.longitude * rad - lon
-        let f = cos(a) * cos(delta)
-        return [cos(a) * sin(delta), f * sin(lat) - sin(a) * cos(lat),
-                f * cos(lat) + sin(a) * sin(lat)]
-    }
-
-    func point(_ city: City) -> CGPoint? {
-        let v = Self.project(city, lat: latitude, lon: longitude)
-        guard v.z > 0.12 else { return nil }
-        return CGPoint(x: size.width / 2 + radius * v.x, y: size.height / 2 + radius * v.y)
-    }
-}
-
 struct MemoryMap: View {
     let origin: City
     let destination: City
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var progress: CGFloat = 0
+    let flight: Flight?
+    @Environment(\.colorSchemeContrast) private var contrast
 
     private static let atlas: Image = {
         guard let path = Bundle.main.path(forResource: "Orbit", ofType: "jpg"),
@@ -61,35 +15,42 @@ struct MemoryMap: View {
     var body: some View {
         GeometryReader { geometry in
             let camera = FlightCamera(origin: origin, destination: destination, size: geometry.size)
-            let shader = ShaderLibrary.nightEarth(
-                .float2(camera.size),
-                .float3(Float(camera.latitude), Float(camera.longitude), Float(camera.radius)),
-                .image(Self.atlas)
-            )
+            let outbound = origin != destination
+            let startAbove = camera.start.y <= camera.end.y
             ZStack {
-                Rectangle()
-                    .fill(.white)
-                    .colorEffect(shader)
-                    .mask(LinearGradient(
-                        colors: [.clear, .black, .black, .black, .black, .clear],
-                        startPoint: .top, endPoint: .bottom
-                    ))
+                earth(camera)
                 cityLights(camera)
-                FlightTrace(start: camera.start, end: camera.end, progress: reduceMotion ? 1 : progress)
-                marker(origin.name, at: camera.start, in: camera.size,
-                       tint: Color(hex: 0xFF817C), above: true)
-                marker(destination.name, at: camera.end, in: camera.size,
-                       tint: Color(hex: 0xFFDD77), above: false)
+                // The map, its lights and its labels don't need a display clock.
+                TimelineView(.animation(paused: flight == nil)) { _ in
+                    FlightTrace(camera: camera, outbound: outbound,
+                                elapsed: flight?.elapsed ?? 1, touchdown: flight?.touchdown ?? 0)
+                }
+                if outbound {
+                    marker(origin.name, at: camera.start, above: startAbove, camera: camera)
+                }
+                marker(destination.name, at: camera.end, above: !startAbove, camera: camera)
             }
-            .clipped()
         }
-        .task {
-            guard !reduceMotion else { progress = 1; return }
-            // Let SwiftUI display the newly selected memory before takeoff.
-            try? await Task.sleep(for: .milliseconds(200))
-            guard !Task.isCancelled else { return }
-            withAnimation(.easeInOut(duration: 2.7)) { progress = 1 }
-        }
+    }
+
+    private func earth(_ camera: FlightCamera) -> some View {
+        // Let the horizon continue behind the header. Both rectangles share
+        // their centre so the lights and route stay registered to the atlas.
+        let bleed = min(56, camera.size.height * 0.15)
+        let size = CGSize(width: camera.size.width, height: camera.size.height + 2 * bleed)
+        let shader = ShaderLibrary.nightEarth(
+            .float2(size),
+            .float3(Float(camera.latitude), Float(camera.longitude), Float(camera.radius)),
+            .image(Self.atlas)
+        )
+        return Rectangle()
+            .fill(.white)
+            .colorEffect(shader)
+            .mask(LinearGradient(
+                colors: [.clear, .black, .black, .black, .black, .clear],
+                startPoint: .top, endPoint: .bottom
+            ))
+            .padding(.vertical, -bleed)
     }
 
     private func cityLights(_ camera: FlightCamera) -> some View {
@@ -99,17 +60,17 @@ struct MemoryMap: View {
                 for city in trip.cities {
                     guard let p = camera.point(city), p.y > 20, p.y < size.height - 20,
                           p.x > 0, p.x < size.width,
-                          hypot(p.x - camera.end.x, p.y - camera.end.y) > 12,
-                          hypot(p.x - camera.start.x, p.y - camera.start.y) > 12 else { continue }
+                          hypot(p.x - camera.end.x, p.y - camera.end.y) > 22,
+                          hypot(p.x - camera.start.x, p.y - camera.start.y) > 22 else { continue }
                     let major = city.id == trip.city.id
                     let color = major ? Color(hex: 0xA5EAFF) : Color(hex: 0xFFDF89)
-                    let r: CGFloat = major ? 14 : 4
+                    let r: CGFloat = major ? 13 : 4
                     let glow = CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)
                     context.fill(Path(ellipseIn: glow), with: .radialGradient(
-                        Gradient(colors: [color.opacity(0.48), color.opacity(0)]),
+                        Gradient(colors: [color.opacity(0.42), color.opacity(0)]),
                         center: p, startRadius: 0, endRadius: r
                     ))
-                    let dot = major ? CGFloat(2.7) : CGFloat(0.9)
+                    let dot = major ? CGFloat(2.3) : CGFloat(0.9)
                     let core = CGRect(x: p.x - dot, y: p.y - dot, width: 2 * dot, height: 2 * dot)
                     context.fill(Path(ellipseIn: core), with: .color(color))
                 }
@@ -117,69 +78,81 @@ struct MemoryMap: View {
         }
     }
 
-    private func marker(_ label: String, at point: CGPoint, in size: CGSize,
-                        tint: Color, above: Bool) -> some View {
-        let offset: CGFloat = above ? -30 : 30
-        let width = min(size.width * 0.44, max(78, CGFloat(label.count) * 8.2 + 24))
-        let x = min(size.width - width / 2 - 4, max(width / 2 + 4, point.x))
-        return ZStack {
-            Circle().fill(tint.opacity(0.25))
-                .stroke(tint, lineWidth: 1)
-                .frame(width: 16, height: 16)
-                .overlay(Circle().fill(tint).frame(width: 7, height: 7))
-                .shadow(color: tint, radius: 8)
-                .position(point)
-            Text(label)
-                .font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.65)
-                .padding(.horizontal, 8).frame(width: width, height: 28)
-                .background(Color(hex: 0x13294A).opacity(0.95), in: Capsule())
-                .overlay(Capsule().stroke(.cyan.opacity(0.42), lineWidth: 1))
-                .position(x: x, y: min(size.height - 15, max(15, point.y + offset)))
-        }
+    private func marker(_ label: String, at pin: CGPoint, above: Bool, camera: FlightCamera) -> some View {
+        let width = min(camera.size.width * 0.55, max(82, CGFloat(label.count) * 8.4 + 24))
+        return Text(label)
+            .font(.footnote.bold())
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .lineLimit(1).minimumScaleFactor(0.76)
+            .padding(.horizontal, 8).frame(width: width, height: 30)
+            .background(Color(hex: 0x102344), in: Capsule())
+            .overlay(Capsule().stroke(contrast == .increased ? .white : .cyan.opacity(0.55), lineWidth: 1))
+            .shadow(color: .black.opacity(0.28), radius: 4, y: 2)
+            .position(camera.labelPosition(at: pin, above: above, width: width))
     }
 }
 
-private struct FlightTrace: View, Animatable {
-    let start: CGPoint
-    let end: CGPoint
-    var progress: CGFloat
-
-    var animatableData: CGFloat {
-        get { progress }
-        set { progress = newValue }
-    }
+private struct FlightTrace: View {
+    let camera: FlightCamera
+    let outbound: Bool
+    let elapsed: Double
+    let touchdown: Double
+    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
-        let horizontal = abs(end.x - start.x)
-        let vertical = abs(end.y - start.y)
-        let bend = min(70, max(0, vertical - horizontal) * 0.5)
-        let control = CGPoint(x: (start.x + end.x) / 2 + bend,
-                              y: (start.y + end.y) / 2 - min(84, horizontal * 0.58))
-        let tint = Color(hex: 0xA5EAFF)
-        // A partial quadratic Bézier keeps the plane exactly tangent to its wake.
-        let a = interpolate(start, control, progress)
-        let b = interpolate(control, end, progress)
-        let tip = interpolate(a, b, progress)
-        let plane = min(progress, 0.8)
-        let before = interpolate(start, control, plane)
-        let after = interpolate(control, end, plane)
+        let t = elapsed
+        let phase = min(1, max(0, (t - 0.2) / max(0.01, touchdown - 0.2)))
+        let progress = phase * phase * (3 - 2 * phase)
+        let landing = min(1, max(0, (t - touchdown) / 0.52))
+        let tint = contrast == .increased ? Color.white : Color(hex: 0xB2F1FF)
+        let gold = Color(hex: 0xFFDA70)
         ZStack {
-            Path { path in
-                path.move(to: start)
-                path.addQuadCurve(to: tip, control: a)
+            if outbound {
+                let arc = camera.trace(at: progress)
+                let path = Path { path in
+                    path.move(to: camera.start)
+                    path.addQuadCurve(to: arc.tip, control: arc.control)
+                }
+                let style = StrokeStyle(lineWidth: contrast == .increased ? 2.7 : 1.9,
+                                        lineCap: .round, dash: [3, 5])
+                path.stroke(tint, style: style)
+                    .shadow(color: Color(hex: 0x031332), radius: 1.5, y: 1)
+                    .shadow(color: .cyan.opacity(0.75), radius: 4)
+                beacon(Color(hex: 0xFF817C), active: true)
+                    .position(camera.start)
             }
-            .stroke(tint, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, dash: [3, 5]))
-            .shadow(color: .cyan.opacity(0.6), radius: 4)
-            Image(systemName: "airplane")
-                .font(.title3)
-                .foregroundStyle(tint)
-                .rotationEffect(.radians(atan2(after.y - before.y, after.x - before.x)))
-                .shadow(color: .cyan, radius: 6)
-                .position(interpolate(before, after, plane))
+
+            if landing > 0 && landing < 1 {
+                Circle().stroke(gold.opacity(1 - landing), lineWidth: 2)
+                    .frame(width: 20, height: 20)
+                    .scaleEffect(1 + 2.8 * (1 - pow(1 - landing, 2)))
+                    .position(camera.end)
+            }
+            beacon(gold, active: t >= touchdown).position(camera.end)
+
+            if outbound && landing < 0.35 {
+                let arc = camera.trace(at: progress)
+                let lift = min(1, max(0, (t - 0.08) / 0.26))
+                Image(systemName: "airplane")
+                    .font(.system(size: 21, weight: .medium))
+                    .foregroundStyle(tint)
+                    .rotationEffect(.radians(arc.angle))
+                    .shadow(color: .black, radius: 2)
+                    .shadow(color: .cyan, radius: 6)
+                    .scaleEffect((0.64 + 0.36 * lift) * (1 - landing))
+                    .opacity(lift * (1 - landing / 0.35))
+                    .position(arc.tip)
+            }
         }
     }
 
-    private func interpolate(_ a: CGPoint, _ b: CGPoint, _ t: CGFloat) -> CGPoint {
-        CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
+    private func beacon(_ tint: Color, active: Bool) -> some View {
+        ZStack {
+            Circle().fill(Color(hex: 0x0D2444).opacity(0.85))
+            Circle().stroke(active ? tint : .white, lineWidth: 1.5)
+            if active { Circle().fill(tint).padding(4) }
+        }
+        .frame(width: 17, height: 17)
+        .shadow(color: active ? tint : .black, radius: active ? 7 : 3)
     }
 }
