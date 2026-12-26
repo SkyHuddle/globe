@@ -103,8 +103,8 @@ final class GlobeScene {
         return url
     }
 
-    func load() async throws {
-        let texture = try await TextureResource(contentsOf: resource("Earth", "jpg"),
+    func load(stress: Bool) async throws {
+        let texture = try await TextureResource(contentsOf: resource(stress ? "Earth" : "Orbit", "jpg"),
                                                 options: .init(semantic: .color))
         let material: any RealityKit.Material
         if let library = MTLCreateSystemDefaultDevice()?.makeDefaultLibrary(),
@@ -151,6 +151,7 @@ final class GlobeScene {
         }
         regionCount = metadata.count
         stateCount = metadata.filter { $0.code.hasPrefix("US-") && $0.code != "US-DC" }.count
+        guard stress else { return }
         let pins = try JSONDecoder().decode(
             [GlobePin].self, from: Data(contentsOf: resource("Pins", "json"))
         )
