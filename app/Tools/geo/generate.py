@@ -128,7 +128,7 @@ def thumbnail(code, name, tint, pieces):
     thumb.alpha_composite(ink)
     thumb = thumb.crop(thumb.getbbox())
     thumb.thumbnail((256, 256), Image.Resampling.LANCZOS)
-    thumb.save(OUT / (name + ".png"))
+    thumb.save(OUT.parent / "Assets.xcassets" / (name + ".imageset") / (name + ".png"))
 
 
 def main():

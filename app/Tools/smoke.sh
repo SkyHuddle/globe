@@ -11,11 +11,11 @@ print(next((d for d in phones if d["name"] == "iPhone 17"), phones[0])["udid"])
 xcrun simctl bootstatus "$device" -b
 xcrun simctl install "$device" "$1"
 mkdir -p launch
-for tab in map places passport; do
+for tab in passport places map; do
     result=$(xcrun simctl launch --terminate-running-process "$device" com.example.GlobeProof -startTab "$tab")
     echo "$tab $result"
     pid=${result##*: }
-    if [[ $tab == map ]]; then sleep 15; else sleep 4; fi
+    if [[ $tab == map ]]; then sleep 15; else sleep 8; fi
     xcrun simctl io "$device" screenshot "launch/$tab.png"
     if ! kill -0 "$pid"; then
         echo "::error::App exited while launching $tab"

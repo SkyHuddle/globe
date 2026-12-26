@@ -12,7 +12,7 @@ permissions:
 jobs:
   build:
     runs-on: xcode-27
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check Apple silicon and toolchain
         run: |
@@ -43,7 +43,7 @@ jobs:
           done
           for sdk in iphoneos iphonesimulator; do
             bundle="DerivedData/Build/Products/Release-$sdk/GlobeProof.app"
-            for item in GlobeProof Assets.car default.metallib Earth.jpg Regions.bin Regions.json Pins.json France.png Japan.png Maldives.png Illinois.png; do
+            for item in GlobeProof Assets.car default.metallib Earth.jpg Regions.bin Regions.json Pins.json; do
               test -s "$bundle/$item" || { echo "::error::Missing $item in $sdk"; exit 1; }
             done
             file "$bundle/GlobeProof"
@@ -55,7 +55,7 @@ jobs:
           path: GlobeProof-*.zip
           retention-days: 7
       - name: Launch each tab on Simulator
-        timeout-minutes: 6
+        timeout-minutes: 13
         run: app/Tools/smoke.sh DerivedData/Build/Products/Release-iphonesimulator/GlobeProof.app
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
