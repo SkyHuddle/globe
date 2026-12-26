@@ -1,0 +1,203 @@
+{
+  "folder": "price",
+  "title": "Price (a proposal)",
+  "screens": [
+    {
+      "id": "price-01-reaching-for-an-extra",
+      "file": "price/01-reaching-for-an-extra.png",
+      "label": "Reaching for an extra",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 202,
+          "y": 180,
+          "w": 120,
+          "h": 46,
+          "to": "price-02-price",
+          "label": "2026, extra"
+        },
+        {
+          "x": 340,
+          "y": 179,
+          "w": 48,
+          "h": 48,
+          "to": "passport-02-overview",
+          "label": "Close"
+        }
+      ]
+    },
+    {
+      "id": "price-02-price",
+      "file": "price/02-price.png",
+      "label": "The price page",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 150,
+          "y": 45,
+          "w": 102,
+          "h": 44,
+          "to": "price-01-reaching-for-an-extra",
+          "label": "Close"
+        },
+        {
+          "x": 16,
+          "y": 750,
+          "w": 123,
+          "h": 50,
+          "to": "price-01-reaching-for-an-extra",
+          "label": "Not now"
+        },
+        {
+          "x": 148,
+          "y": 750,
+          "w": 238,
+          "h": 50,
+          "to": "price-03-unlocked",
+          "label": "Unlock"
+        }
+      ]
+    },
+    {
+      "id": "price-03-unlocked",
+      "file": "price/03-unlocked.png",
+      "label": "Extras unlocked",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 98,
+          "y": 180,
+          "w": 102,
+          "h": 46,
+          "to": "share-01-share-from-passport",
+          "label": "All time"
+        },
+        {
+          "x": 340,
+          "y": 179,
+          "w": 48,
+          "h": 48,
+          "to": "passport-02-overview",
+          "label": "Close"
+        },
+        {
+          "x": 67,
+          "y": 241,
+          "w": 268,
+          "h": 475,
+          "to": "share-02-share-2026",
+          "label": "Your 2026 picture"
+        }
+      ]
+    },
+    {
+      "id": "price-04b-in-settings-before",
+      "file": "price/04b-in-settings-before.png",
+      "label": "Settings, before",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 340,
+          "y": 60,
+          "w": 48,
+          "h": 48,
+          "to": "passport-01-cover",
+          "label": "Close"
+        },
+        {
+          "x": 16,
+          "y": 124,
+          "w": 370,
+          "h": 220,
+          "to": "first-launch-01-wheres-home",
+          "label": "Change home"
+        },
+        {
+          "x": 16,
+          "y": 428,
+          "w": 370,
+          "h": 72,
+          "to": "settings-03-save-a-copy",
+          "label": "Save a copy"
+        },
+        {
+          "x": 16,
+          "y": 500,
+          "w": 370,
+          "h": 72,
+          "to": "photos-02-before-asking",
+          "label": "Find in my photos"
+        },
+        {
+          "x": 16,
+          "y": 584,
+          "w": 370,
+          "h": 60,
+          "to": "settings-02-what-counts",
+          "label": "What is a country?"
+        },
+        {
+          "x": 16,
+          "y": 644,
+          "w": 370,
+          "h": 60,
+          "to": "price-02-price",
+          "label": "The full passport"
+        }
+      ]
+    },
+    {
+      "id": "price-04-in-settings",
+      "file": "price/04-in-settings.png",
+      "label": "Settings, unlocked",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 340,
+          "y": 60,
+          "w": 48,
+          "h": 48,
+          "to": "passport-01-cover",
+          "label": "Close"
+        },
+        {
+          "x": 16,
+          "y": 124,
+          "w": 370,
+          "h": 220,
+          "to": "first-launch-01-wheres-home",
+          "label": "Change home"
+        },
+        {
+          "x": 16,
+          "y": 428,
+          "w": 370,
+          "h": 72,
+          "to": "settings-03-save-a-copy",
+          "label": "Save a copy"
+        },
+        {
+          "x": 16,
+          "y": 500,
+          "w": 370,
+          "h": 72,
+          "to": "photos-02-before-asking",
+          "label": "Find in my photos"
+        },
+        {
+          "x": 16,
+          "y": 584,
+          "w": 370,
+          "h": 60,
+          "to": "settings-02-what-counts",
+          "label": "What is a country?"
+        }
+      ]
+    }
+  ]
+}

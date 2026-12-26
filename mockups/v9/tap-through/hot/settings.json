@@ -1,0 +1,97 @@
+{
+ "folder": "settings",
+ "title": "Settings",
+ "screens": [
+  {
+   "id": "settings-01-settings",
+   "file": "settings/01-settings.png",
+   "label": "Settings page",
+   "tabbar": false,
+   "plus": false,
+   "hot": [
+    {
+     "x": 340,
+     "y": 60,
+     "w": 48,
+     "h": 48,
+     "to": "passport-01-cover",
+     "label": "Close"
+    },
+    {
+     "x": 16,
+     "y": 124,
+     "w": 370,
+     "h": 220,
+     "to": "first-launch-01-wheres-home",
+     "label": "Change home"
+    },
+    {
+     "x": 16,
+     "y": 428,
+     "w": 370,
+     "h": 72,
+     "to": "settings-03-save-a-copy",
+     "label": "Save a copy"
+    },
+    {
+     "x": 16,
+     "y": 500,
+     "w": 370,
+     "h": 72,
+     "to": "photos-02-before-asking",
+     "label": "Find in my photos"
+    },
+    {
+     "x": 16,
+     "y": 584,
+     "w": 370,
+     "h": 60,
+     "to": "settings-02-what-counts",
+     "label": "What is a country?"
+    }
+   ]
+  },
+  {
+   "id": "settings-02-what-counts",
+   "file": "settings/02-what-counts.png",
+   "label": "What is a country?",
+   "tabbar": false,
+   "plus": false,
+   "hot": [
+    {
+     "x": 13,
+     "y": 60,
+     "w": 48,
+     "h": 48,
+     "to": "settings-01-settings",
+     "label": "Back"
+    }
+   ]
+  },
+  {
+   "id": "settings-03-save-a-copy",
+   "file": "settings/03-save-a-copy.png",
+   "label": "Save a copy",
+   "tabbar": false,
+   "plus": false,
+   "hot": [
+    {
+     "x": 336,
+     "y": 459,
+     "w": 48,
+     "h": 48,
+     "to": "settings-01-settings",
+     "label": "Close"
+    },
+    {
+     "x": 0,
+     "y": 110,
+     "w": 402,
+     "h": 335,
+     "to": "settings-01-settings",
+     "label": "Close"
+    }
+   ]
+  }
+ ]
+}

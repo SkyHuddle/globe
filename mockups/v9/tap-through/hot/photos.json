@@ -1,0 +1,336 @@
+{
+ "folder": "photos",
+ "title": "Photos",
+ "screens": [
+  {
+   "id": "photos-01-offer",
+   "file": "photos/01-offer.png",
+   "label": "The offer",
+   "tabbar": true,
+   "plus": true,
+   "hot": [
+    {
+     "x": 28,
+     "y": 381,
+     "w": 115,
+     "h": 50,
+     "to": "places-tab-01-list",
+     "label": "Not now"
+    },
+    {
+     "x": 151,
+     "y": 381,
+     "w": 219,
+     "h": 50,
+     "to": "photos-02-before-asking",
+     "label": "Look in my photos"
+    }
+   ]
+  },
+  {
+   "id": "photos-02-before-asking",
+   "file": "photos/02-before-asking.png",
+   "label": "Before asking",
+   "tabbar": false,
+   "plus": false,
+   "hot": [
+    {
+     "x": 336,
+     "y": 413,
+     "w": 48,
+     "h": 48,
+     "to": "photos-01-offer",
+     "label": "Close"
+    },
+    {
+     "x": 32,
+     "y": 717,
+     "w": 338,
+     "h": 50,
+     "to": "photos-03-looking",
+     "label": "Continue"
+    },
+    {
+     "x": 32,
+     "y": 775,
+     "w": 338,
+     "h": 50,
+     "to": "photos-06-nothing-found",
+     "label": "Pick a few photos"
+    },
+    {
+     "x": 0,
+     "y": 110,
+     "w": 402,
+     "h": 290,
+     "to": "photos-01-offer",
+     "label": "Close"
+    }
+   ]
+  },
+  {
+   "id": "photos-03-looking",
+   "file": "photos/03-looking.png",
+   "label": "Looking through photos",
+   "tabbar": false,
+   "plus": false,
+   "hot": [
+    {
+     "x": 16,
+     "y": 240,
+     "w": 370,
+     "h": 480,
+     "to": "photos-04-found",
+     "label": "See what was found"
+    },
+    {
+     "x": 16,
+     "y": 797,
+     "w": 84,
+     "h": 50,
+     "to": "photos-01-offer",
+     "label": "Stop"
+    },
+    {
+     "x": 109,
+     "y": 797,
+     "w": 277,
+     "h": 50,
+     "to": "places-tab-01-list",
+     "label": "Keep using the app"
+    }
+   ]
+  },
+  {
+   "id": "photos-04-found",
+   "file": "photos/04-found.png",
+   "label": "38 places found",
+   "tabbar": false,
+   "plus": false,
+   "hot": [
+    {
+     "x": 16,
+     "y": 739,
+     "w": 310,
+     "h": 50,
+     "to": "photos-05-were-you-here",
+     "label": "More places below"
+    },
+    {
+     "x": 16,
+     "y": 797,
+     "w": 111,
+     "h": 50,
+     "to": "places-tab-01-list",
+     "label": "Not now"
+    },
+    {
+     "x": 136,
+     "y": 797,
+     "w": 250,
+     "h": 50,
+     "to": "photos-07-added",
+     "label": "Add 38 places"
+    }
+   ]
+  },
+  {
+   "id": "photos-05-were-you-here",
+   "file": "photos/05-were-you-here.png",
+   "label": "Were you here?",
+   "tabbar": false,
+   "plus": false,
+   "hot": [
+    {
+     "x": 16,
+     "y": 797,
+     "w": 111,
+     "h": 50,
+     "to": "places-tab-01-list",
+     "label": "Not now"
+    },
+    {
+     "x": 136,
+     "y": 797,
+     "w": 250,
+     "h": 50,
+     "to": "photos-07-added",
+     "label": "Add 38 places"
+    }
+   ]
+  },
+  {
+   "id": "photos-07-added",
+   "file": "photos/07-added.png",
+   "label": "38 places added",
+   "tabbar": true,
+   "plus": true,
+   "hot": [
+    {
+     "x": 340,
+     "y": 128,
+     "w": 48,
+     "h": 48,
+     "to": "year-wheel-01-opening",
+     "label": "Year wheel"
+    },
+    {
+     "x": 306,
+     "y": 724,
+     "w": 78,
+     "h": 52,
+     "to": "photos-01-offer",
+     "label": "Undo"
+    }
+   ]
+  },
+  {
+   "id": "photos-06-nothing-found",
+   "file": "photos/06-nothing-found.png",
+   "label": "Nothing found",
+   "tabbar": false,
+   "plus": false,
+   "hot": [
+    {
+     "x": 336,
+     "y": 527,
+     "w": 48,
+     "h": 48,
+     "to": "photos-01-offer",
+     "label": "Close"
+    },
+    {
+     "x": 32,
+     "y": 775,
+     "w": 338,
+     "h": 50,
+     "to": "map-tab-03-add",
+     "label": "Add by name"
+    },
+    {
+     "x": 0,
+     "y": 110,
+     "w": 402,
+     "h": 400,
+     "to": "photos-01-offer",
+     "label": "Close"
+    }
+   ]
+  },
+  {
+   "id": "photos-08-add-sheet-row",
+   "file": "photos/08-add-sheet-row.png",
+   "label": "Add a place",
+   "tabbar": false,
+   "plus": false,
+   "hot": [
+    {
+     "x": 289,
+     "y": 151,
+     "w": 97,
+     "h": 47,
+     "to": "map-tab-01-home",
+     "label": "Cancel"
+    },
+    {
+     "x": 16,
+     "y": 272,
+     "w": 370,
+     "h": 64,
+     "to": "photos-02-before-asking",
+     "label": "Find in my photos"
+    },
+    {
+     "x": 16,
+     "y": 484,
+     "w": 370,
+     "h": 62,
+     "to": "pull-a-pin-06-tap-route",
+     "label": "Drop a pin"
+    }
+   ]
+  },
+  {
+   "id": "photos-09a-wall-before",
+   "file": "photos/09a-wall-before.png",
+   "label": "Choice: photo line",
+   "tabbar": false,
+   "plus": false,
+   "hot": [
+    {
+     "x": 14,
+     "y": 129,
+     "w": 46,
+     "h": 46,
+     "to": "first-launch-01-wheres-home",
+     "label": "Back"
+    },
+    {
+     "x": 16,
+     "y": 430,
+     "w": 370,
+     "h": 46,
+     "to": "photos-09-wall-with-photos",
+     "label": "Find in my photos"
+    },
+    {
+     "x": 14,
+     "y": 798,
+     "w": 47,
+     "h": 47,
+     "to": "first-launch-07-search",
+     "label": "Search"
+    },
+    {
+     "x": 66,
+     "y": 797,
+     "w": 320,
+     "h": 50,
+     "to": "first-launch-04-us-states",
+     "label": "Next: US states"
+    }
+   ]
+  },
+  {
+   "id": "photos-09-wall-with-photos",
+   "file": "photos/09-wall-with-photos.png",
+   "label": "Choice: ticked by photos",
+   "tabbar": false,
+   "plus": false,
+   "hot": [
+    {
+     "x": 14,
+     "y": 129,
+     "w": 46,
+     "h": 46,
+     "to": "first-launch-01-wheres-home",
+     "label": "Back"
+    },
+    {
+     "x": 328,
+     "y": 430,
+     "w": 60,
+     "h": 46,
+     "to": "photos-09a-wall-before",
+     "label": "Undo"
+    },
+    {
+     "x": 14,
+     "y": 798,
+     "w": 47,
+     "h": 47,
+     "to": "first-launch-07-search",
+     "label": "Search"
+    },
+    {
+     "x": 66,
+     "y": 797,
+     "w": 320,
+     "h": 50,
+     "to": "first-launch-04-us-states",
+     "label": "Next: US states"
+    }
+   ]
+  }
+ ]
+}

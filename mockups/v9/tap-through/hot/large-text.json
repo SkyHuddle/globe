@@ -1,0 +1,108 @@
+{
+ "folder": "large-text",
+ "title": "Large text",
+ "screens": [
+  {
+   "id": "large-text-01-map-large",
+   "file": "large-text/01-map-large.png",
+   "label": "Map, large text",
+   "tabbar": true,
+   "plus": true,
+   "hot": [
+    {
+     "x": 334,
+     "y": 152,
+     "w": 52,
+     "h": 52,
+     "to": "year-wheel-01-opening",
+     "label": "Year wheel"
+    },
+    {
+     "x": 204,
+     "y": 715,
+     "w": 173,
+     "h": 55,
+     "to": "map-tab-01-home",
+     "label": "Undo"
+    }
+   ],
+   "tabs": {
+    "map": "large-text-01-map-large",
+    "places": "large-text-02-places-large"
+   }
+  },
+  {
+   "id": "large-text-02-places-large",
+   "file": "large-text/02-places-large.png",
+   "label": "Places, large text",
+   "tabbar": true,
+   "plus": true,
+   "hot": [
+    {
+     "x": 334,
+     "y": 58,
+     "w": 52,
+     "h": 52,
+     "to": "places-tab-07-search",
+     "label": "Search"
+    },
+    {
+     "x": 210,
+     "y": 117,
+     "w": 176,
+     "h": 54,
+     "to": "places-tab-10-order-menu",
+     "label": "Latest first"
+    },
+    {
+     "x": 16,
+     "y": 498,
+     "w": 370,
+     "h": 128,
+     "to": "places-tab-05-country-open",
+     "label": "United Kingdom"
+    }
+   ],
+   "tabs": {
+    "map": "large-text-01-map-large",
+    "places": "large-text-02-places-large"
+   }
+  },
+  {
+   "id": "large-text-03-increase-contrast",
+   "file": "large-text/03-increase-contrast.png",
+   "label": "Stronger contrast",
+   "tabbar": true,
+   "plus": true,
+   "hot": [
+    {
+     "x": 16,
+     "y": 139,
+     "w": 226,
+     "h": 46,
+     "to": "places-tab-07-search",
+     "label": "Search places"
+    },
+    {
+     "x": 250,
+     "y": 139,
+     "w": 136,
+     "h": 46,
+     "to": "places-tab-10-order-menu",
+     "label": "Latest first"
+    },
+    {
+     "x": 16,
+     "y": 418,
+     "w": 370,
+     "h": 88,
+     "to": "places-tab-05-country-open",
+     "label": "United Kingdom"
+    }
+   ],
+   "tabs": {
+    "places": "large-text-03-increase-contrast"
+   }
+  }
+ ]
+}

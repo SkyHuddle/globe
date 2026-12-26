@@ -1,0 +1,54 @@
+{
+  "folder": "app-store",
+  "title": "App Store pictures",
+  "screens": [
+    {
+      "id": "app-store-01-everywhere-youve-been",
+      "file": "app-store/01-everywhere-youve-been.png",
+      "label": "Everywhere you've been",
+      "kind": "picture",
+      "w": 1290,
+      "h": 2796
+    },
+    {
+      "id": "app-store-02-every-country-is-a-sticker",
+      "file": "app-store/02-every-country-is-a-sticker.png",
+      "label": "Every country, a sticker",
+      "kind": "picture",
+      "w": 1290,
+      "h": 2796
+    },
+    {
+      "id": "app-store-03-stick-it-in-yourself",
+      "file": "app-store/03-stick-it-in-yourself.png",
+      "label": "Stick it in yourself",
+      "kind": "picture",
+      "w": 1290,
+      "h": 2796
+    },
+    {
+      "id": "app-store-04-drop-a-pin",
+      "file": "app-store/04-drop-a-pin.png",
+      "label": "Drop a pin",
+      "kind": "picture",
+      "w": 1290,
+      "h": 2796
+    },
+    {
+      "id": "app-store-05-all-50-states",
+      "file": "app-store/05-all-50-states.png",
+      "label": "All 50 states",
+      "kind": "picture",
+      "w": 1290,
+      "h": 2796
+    },
+    {
+      "id": "app-store-06-watch-your-years",
+      "file": "app-store/06-watch-your-years.png",
+      "label": "Watch your years",
+      "kind": "picture",
+      "w": 1290,
+      "h": 2796
+    }
+  ]
+}

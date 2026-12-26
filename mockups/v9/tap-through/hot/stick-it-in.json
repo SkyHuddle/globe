@@ -1,0 +1,393 @@
+{
+  "folder": "stick-it-in",
+  "title": "Stick it in yourself",
+  "screens": [
+    {
+      "id": "stick-it-in-00-a-sticker-is-waiting",
+      "file": "stick-it-in/00-a-sticker-is-waiting.png",
+      "label": "A sticker is waiting",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 340,
+          "y": 60,
+          "w": 48,
+          "h": 48,
+          "to": "settings-01-settings",
+          "label": "Settings"
+        },
+        {
+          "x": 228,
+          "y": 66,
+          "w": 86,
+          "h": 48,
+          "to": "stick-it-in-01-it-arrives",
+          "label": "Australia sticker",
+          "drag": true
+        },
+        {
+          "x": 10,
+          "y": 114,
+          "w": 382,
+          "h": 656,
+          "to": "stick-it-in-01-it-arrives",
+          "label": "Open the passport"
+        }
+      ],
+      "tabs": {
+        "passport": "stick-it-in-00-a-sticker-is-waiting"
+      }
+    },
+    {
+      "id": "stick-it-in-01-it-arrives",
+      "file": "stick-it-in/01-it-arrives.png",
+      "label": "It arrives",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 14,
+          "y": 60,
+          "w": 96,
+          "h": 48,
+          "to": "stick-it-in-00-a-sticker-is-waiting",
+          "label": "Back to the cover"
+        },
+        {
+          "x": 340,
+          "y": 60,
+          "w": 48,
+          "h": 48,
+          "to": "share-01-share-from-passport",
+          "label": "Share"
+        },
+        {
+          "x": 16,
+          "y": 712,
+          "w": 208,
+          "h": 66,
+          "to": "stick-it-in-02-in-your-hand",
+          "label": "Australia sticker",
+          "drag": true
+        },
+        {
+          "x": 228,
+          "y": 722,
+          "w": 160,
+          "h": 54,
+          "to": "stick-it-in-03-stuck",
+          "label": "Stick it for me"
+        },
+        {
+          "x": 206,
+          "y": 178,
+          "w": 84,
+          "h": 92,
+          "to": "passport-04-turned-over",
+          "label": "Portugal sticker"
+        },
+        {
+          "x": 122,
+          "y": 173,
+          "w": 82,
+          "h": 98,
+          "to": "share-03-share-sticker",
+          "label": "Hold Iceland sticker"
+        }
+      ],
+      "tabs": {
+        "passport": "stick-it-in-00-a-sticker-is-waiting"
+      }
+    },
+    {
+      "id": "stick-it-in-02-in-your-hand",
+      "file": "stick-it-in/02-in-your-hand.png",
+      "label": "In your hand",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 112,
+          "y": 340,
+          "w": 160,
+          "h": 194,
+          "to": "stick-it-in-03-stuck",
+          "label": "Let go",
+          "drag": true
+        },
+        {
+          "x": 16,
+          "y": 712,
+          "w": 370,
+          "h": 66,
+          "to": "stick-it-in-01-it-arrives",
+          "label": "Put it back"
+        },
+        {
+          "x": 286,
+          "y": 588,
+          "w": 94,
+          "h": 106,
+          "to": "stick-it-in-03-stuck",
+          "label": "Its lit place"
+        }
+      ],
+      "tabs": {
+        "passport": "stick-it-in-00-a-sticker-is-waiting"
+      }
+    },
+    {
+      "id": "stick-it-in-03-stuck",
+      "file": "stick-it-in/03-stuck.png",
+      "label": "Stuck in",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 14,
+          "y": 60,
+          "w": 96,
+          "h": 48,
+          "to": "passport-01-cover",
+          "label": "Back to the cover"
+        },
+        {
+          "x": 340,
+          "y": 60,
+          "w": 48,
+          "h": 48,
+          "to": "share-01-share-from-passport",
+          "label": "Share"
+        },
+        {
+          "x": 292,
+          "y": 172,
+          "w": 84,
+          "h": 103,
+          "to": "stick-it-in-04-move-it-later",
+          "label": "Lift Peru sticker",
+          "drag": true
+        },
+        {
+          "x": 289,
+          "y": 727,
+          "w": 96,
+          "h": 48,
+          "to": "stick-it-in-02-in-your-hand",
+          "label": "Peel off"
+        },
+        {
+          "x": 206,
+          "y": 178,
+          "w": 84,
+          "h": 92,
+          "to": "passport-04-turned-over",
+          "label": "Portugal sticker"
+        },
+        {
+          "x": 122,
+          "y": 173,
+          "w": 82,
+          "h": 98,
+          "to": "share-03-share-sticker",
+          "label": "Hold Iceland sticker"
+        }
+      ]
+    },
+    {
+      "id": "stick-it-in-04-move-it-later",
+      "file": "stick-it-in/04-move-it-later.png",
+      "label": "Move it later",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 246,
+          "y": 256,
+          "w": 116,
+          "h": 142,
+          "to": "stick-it-in-03-stuck",
+          "label": "Let go",
+          "drag": true
+        }
+      ]
+    },
+    {
+      "id": "stick-it-in-05a-day-one",
+      "file": "stick-it-in/05a-day-one.png",
+      "label": "Day one",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 14,
+          "y": 60,
+          "w": 96,
+          "h": 48,
+          "to": "passport-01-cover",
+          "label": "Back to the cover"
+        },
+        {
+          "x": 340,
+          "y": 60,
+          "w": 48,
+          "h": 48,
+          "to": "share-01-share-from-passport",
+          "label": "Share"
+        },
+        {
+          "x": 16,
+          "y": 712,
+          "w": 208,
+          "h": 66,
+          "to": "passport-03-countries",
+          "label": "USA sticker",
+          "drag": true
+        },
+        {
+          "x": 228,
+          "y": 722,
+          "w": 160,
+          "h": 54,
+          "to": "passport-03-countries",
+          "label": "Stick it for me"
+        }
+      ]
+    },
+    {
+      "id": "stick-it-in-05b-more-than-twenty",
+      "file": "stick-it-in/05b-more-than-twenty.png",
+      "label": "More than 20",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 14,
+          "y": 60,
+          "w": 96,
+          "h": 48,
+          "to": "passport-01-cover",
+          "label": "Back to the cover"
+        },
+        {
+          "x": 340,
+          "y": 60,
+          "w": 48,
+          "h": 48,
+          "to": "share-01-share-from-passport",
+          "label": "Share"
+        },
+        {
+          "x": 8,
+          "y": 727,
+          "w": 104,
+          "h": 44,
+          "to": "passport-02-overview",
+          "label": "Overview"
+        },
+        {
+          "x": 264,
+          "y": 727,
+          "w": 130,
+          "h": 44,
+          "to": "passport-05-united-states",
+          "label": "United States"
+        },
+        {
+          "x": 206,
+          "y": 178,
+          "w": 84,
+          "h": 92,
+          "to": "passport-04-turned-over",
+          "label": "Portugal sticker"
+        },
+        {
+          "x": 122,
+          "y": 173,
+          "w": 82,
+          "h": 98,
+          "to": "share-03-share-sticker",
+          "label": "Hold Iceland sticker"
+        }
+      ]
+    },
+    {
+      "id": "stick-it-in-06-three-waiting",
+      "file": "stick-it-in/06-three-waiting.png",
+      "label": "Three waiting",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 14,
+          "y": 60,
+          "w": 96,
+          "h": 48,
+          "to": "stick-it-in-00-a-sticker-is-waiting",
+          "label": "Back to the cover"
+        },
+        {
+          "x": 340,
+          "y": 60,
+          "w": 48,
+          "h": 48,
+          "to": "share-01-share-from-passport",
+          "label": "Share"
+        },
+        {
+          "x": 228,
+          "y": 722,
+          "w": 160,
+          "h": 54,
+          "to": "stick-it-in-07-plain-sticker",
+          "label": "Stick them all"
+        }
+      ],
+      "tabs": {
+        "passport": "stick-it-in-00-a-sticker-is-waiting"
+      }
+    },
+    {
+      "id": "stick-it-in-07-plain-sticker",
+      "file": "stick-it-in/07-plain-sticker.png",
+      "label": "Plain stickers",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 14,
+          "y": 60,
+          "w": 96,
+          "h": 48,
+          "to": "passport-01-cover",
+          "label": "Back to the cover"
+        },
+        {
+          "x": 340,
+          "y": 60,
+          "w": 48,
+          "h": 48,
+          "to": "share-01-share-from-passport",
+          "label": "Share"
+        },
+        {
+          "x": 8,
+          "y": 727,
+          "w": 104,
+          "h": 44,
+          "to": "passport-02-overview",
+          "label": "Overview"
+        },
+        {
+          "x": 264,
+          "y": 727,
+          "w": 130,
+          "h": 44,
+          "to": "passport-05-united-states",
+          "label": "United States"
+        }
+      ]
+    }
+  ]
+}

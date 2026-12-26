@@ -1,0 +1,209 @@
+{
+  "folder": "share",
+  "title": "Share",
+  "screens": [
+    {
+      "id": "share-01-share-from-passport",
+      "file": "share/01-share-from-passport.png",
+      "label": "All time",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 202,
+          "y": 179,
+          "w": 104,
+          "h": 48,
+          "to": "share-02-share-2026",
+          "label": "2026"
+        },
+        {
+          "x": 340,
+          "y": 179,
+          "w": 48,
+          "h": 48,
+          "to": "passport-02-overview",
+          "label": "Close"
+        },
+        {
+          "x": 358,
+          "y": 255,
+          "w": 44,
+          "h": 496,
+          "to": "share-picture-years",
+          "label": "Years picture"
+        },
+        {
+          "x": 16,
+          "y": 797,
+          "w": 180,
+          "h": 50,
+          "to": "share-picture-all-time",
+          "label": "Save image"
+        },
+        {
+          "x": 205,
+          "y": 797,
+          "w": 181,
+          "h": 50,
+          "to": "share-story-all-time",
+          "label": "Share"
+        }
+      ]
+    },
+    {
+      "id": "share-02-share-2026",
+      "file": "share/02-share-2026.png",
+      "label": "2026",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 97,
+          "y": 179,
+          "w": 102,
+          "h": 48,
+          "to": "share-01-share-from-passport",
+          "label": "All time"
+        },
+        {
+          "x": 340,
+          "y": 179,
+          "w": 48,
+          "h": 48,
+          "to": "passport-02-overview",
+          "label": "Close"
+        },
+        {
+          "x": 16,
+          "y": 797,
+          "w": 180,
+          "h": 50,
+          "to": "share-picture-2026",
+          "label": "Save image"
+        },
+        {
+          "x": 205,
+          "y": 797,
+          "w": 181,
+          "h": 50,
+          "to": "share-story-2026",
+          "label": "Share"
+        }
+      ]
+    },
+    {
+      "id": "share-03-share-sticker",
+      "file": "share/03-share-sticker.png",
+      "label": "Hold a sticker",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 53,
+          "y": 475,
+          "w": 218,
+          "h": 53,
+          "to": "sticker-photo-02-pick",
+          "label": "Add photo"
+        },
+        {
+          "x": 10,
+          "y": 540,
+          "w": 382,
+          "h": 250,
+          "to": "passport-03-countries",
+          "label": "Close the menu"
+        }
+      ]
+    },
+    {
+      "id": "share-picture-all-time",
+      "file": "share/picture-all-time.png",
+      "label": "All time picture",
+      "kind": "picture",
+      "w": 1080,
+      "h": 1920
+    },
+    {
+      "id": "share-picture-2026",
+      "file": "share/picture-2026.png",
+      "label": "2026 picture",
+      "kind": "picture",
+      "w": 1080,
+      "h": 1920
+    },
+    {
+      "id": "share-picture-2025",
+      "file": "share/picture-2025.png",
+      "label": "2025 picture",
+      "kind": "picture",
+      "w": 1080,
+      "h": 1920
+    },
+    {
+      "id": "share-picture-first-week",
+      "file": "share/picture-first-week.png",
+      "label": "Three countries picture",
+      "kind": "picture",
+      "w": 1080,
+      "h": 1920
+    },
+    {
+      "id": "share-picture-years",
+      "file": "share/picture-years.png",
+      "label": "Years picture",
+      "kind": "picture",
+      "w": 1080,
+      "h": 1920
+    },
+    {
+      "id": "share-picture-one-sticker",
+      "file": "share/picture-one-sticker.png",
+      "label": "One sticker",
+      "kind": "picture",
+      "w": 1080,
+      "h": 1920
+    },
+    {
+      "id": "share-story-all-time",
+      "file": "share/story-all-time.png",
+      "label": "All time story",
+      "kind": "picture",
+      "w": 1080,
+      "h": 1920
+    },
+    {
+      "id": "share-story-2026",
+      "file": "share/story-2026.png",
+      "label": "2026 story",
+      "kind": "picture",
+      "w": 1080,
+      "h": 1920
+    },
+    {
+      "id": "share-story-2025",
+      "file": "share/story-2025.png",
+      "label": "2025 story",
+      "kind": "picture",
+      "w": 1080,
+      "h": 1920
+    },
+    {
+      "id": "share-story-first-week",
+      "file": "share/story-first-week.png",
+      "label": "Three countries story",
+      "kind": "picture",
+      "w": 1080,
+      "h": 1920
+    },
+    {
+      "id": "share-story-years",
+      "file": "share/story-years.png",
+      "label": "Years story",
+      "kind": "picture",
+      "w": 1080,
+      "h": 1920
+    }
+  ]
+}

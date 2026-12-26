@@ -1,0 +1,294 @@
+{
+  "folder": "sticker-photo",
+  "title": "A photo behind each sticker",
+  "screens": [
+    {
+      "id": "sticker-photo-01-no-photo-yet",
+      "file": "sticker-photo/01-no-photo-yet.png",
+      "label": "No photo yet",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 98,
+          "y": 336,
+          "w": 206,
+          "h": 54,
+          "to": "sticker-photo-02-pick",
+          "label": "Add your photo"
+        },
+        {
+          "x": 110,
+          "y": 726,
+          "w": 182,
+          "h": 46,
+          "to": "passport-03-countries",
+          "label": "Tap to turn back"
+        },
+        {
+          "x": 104,
+          "y": 579,
+          "w": 194,
+          "h": 51,
+          "to": "places-tab-12-one-country",
+          "label": "Open in Places"
+        }
+      ]
+    },
+    {
+      "id": "sticker-photo-02-pick",
+      "file": "sticker-photo/02-pick.png",
+      "label": "Pick a photo",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 20,
+          "y": 168,
+          "w": 84,
+          "h": 44,
+          "to": "sticker-photo-01-no-photo-yet",
+          "label": "Cancel"
+        },
+        {
+          "x": 8,
+          "y": 350,
+          "w": 127,
+          "h": 129,
+          "to": "sticker-photo-03-place-it",
+          "label": "Tram photo"
+        }
+      ]
+    },
+    {
+      "id": "sticker-photo-03-place-it",
+      "file": "sticker-photo/03-place-it.png",
+      "label": "Place it",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 16,
+          "y": 797,
+          "w": 180,
+          "h": 50,
+          "to": "sticker-photo-02-pick",
+          "label": "Cancel"
+        },
+        {
+          "x": 205,
+          "y": 797,
+          "w": 181,
+          "h": 50,
+          "to": "sticker-photo-04-with-photo",
+          "label": "Done"
+        }
+      ]
+    },
+    {
+      "id": "sticker-photo-04-with-photo",
+      "file": "sticker-photo/04-with-photo.png",
+      "label": "With your photo",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 36,
+          "y": 176,
+          "w": 334,
+          "h": 382,
+          "to": "sticker-photo-07-wall-hint",
+          "label": "Turn the sticker back"
+        },
+        {
+          "x": 104,
+          "y": 579,
+          "w": 194,
+          "h": 51,
+          "to": "places-tab-12-one-country",
+          "label": "Open in Places"
+        },
+        {
+          "x": 110,
+          "y": 726,
+          "w": 182,
+          "h": 46,
+          "to": "sticker-photo-07-wall-hint",
+          "label": "Tap to turn back"
+        }
+      ]
+    },
+    {
+      "id": "sticker-photo-05-turning",
+      "file": "sticker-photo/05-turning.png",
+      "label": "The turn",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 72,
+          "y": 206,
+          "w": 262,
+          "h": 372,
+          "to": "sticker-photo-04-with-photo",
+          "label": "Portugal sticker"
+        }
+      ]
+    },
+    {
+      "id": "sticker-photo-04b-japan",
+      "file": "sticker-photo/04b-japan.png",
+      "label": "Japan too",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 36,
+          "y": 176,
+          "w": 346,
+          "h": 392,
+          "to": "sticker-photo-07-wall-hint",
+          "label": "Turn the sticker back"
+        },
+        {
+          "x": 110,
+          "y": 726,
+          "w": 182,
+          "h": 46,
+          "to": "sticker-photo-07-wall-hint",
+          "label": "Tap to turn back"
+        }
+      ]
+    },
+    {
+      "id": "sticker-photo-07-wall-hint",
+      "file": "sticker-photo/07-wall-hint.png",
+      "label": "Photos on the wall",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 14,
+          "y": 60,
+          "w": 96,
+          "h": 48,
+          "to": "passport-01-cover",
+          "label": "Back to the cover"
+        },
+        {
+          "x": 340,
+          "y": 60,
+          "w": 48,
+          "h": 48,
+          "to": "share-01-share-from-passport",
+          "label": "Share"
+        },
+        {
+          "x": 206,
+          "y": 178,
+          "w": 84,
+          "h": 92,
+          "to": "sticker-photo-04-with-photo",
+          "label": "Portugal sticker"
+        },
+        {
+          "x": 122,
+          "y": 173,
+          "w": 82,
+          "h": 98,
+          "to": "share-03-share-sticker",
+          "label": "Hold Iceland sticker"
+        },
+        {
+          "x": 204,
+          "y": 378,
+          "w": 82,
+          "h": 93,
+          "to": "sticker-photo-04b-japan",
+          "label": "Japan sticker"
+        },
+        {
+          "x": 8,
+          "y": 727,
+          "w": 104,
+          "h": 44,
+          "to": "passport-02-overview",
+          "label": "Overview"
+        },
+        {
+          "x": 264,
+          "y": 727,
+          "w": 130,
+          "h": 44,
+          "to": "passport-05-united-states",
+          "label": "United States"
+        }
+      ]
+    },
+    {
+      "id": "sticker-photo-06-menu",
+      "file": "sticker-photo/06-menu.png",
+      "label": "Hold a sticker",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 139,
+          "y": 374,
+          "w": 220,
+          "h": 51,
+          "to": "sticker-photo-08-share-both",
+          "label": "Share sticker"
+        },
+        {
+          "x": 139,
+          "y": 425,
+          "w": 220,
+          "h": 49,
+          "to": "sticker-photo-04-with-photo",
+          "label": "Turn over"
+        },
+        {
+          "x": 139,
+          "y": 474,
+          "w": 220,
+          "h": 50,
+          "to": "sticker-photo-02-pick",
+          "label": "Change photo"
+        },
+        {
+          "x": 139,
+          "y": 530,
+          "w": 220,
+          "h": 54,
+          "to": "sticker-photo-01-no-photo-yet",
+          "label": "Remove photo"
+        },
+        {
+          "x": 10,
+          "y": 600,
+          "w": 382,
+          "h": 190,
+          "to": "passport-03-countries",
+          "label": "Close the menu"
+        }
+      ]
+    },
+    {
+      "id": "sticker-photo-08-share-both",
+      "file": "sticker-photo/08-share-both.png",
+      "label": "Share both sides",
+      "kind": "picture",
+      "w": 1080,
+      "h": 1920
+    },
+    {
+      "id": "sticker-photo-08b-share-both-story",
+      "file": "sticker-photo/08b-share-both-story.png",
+      "label": "Both sides, story",
+      "kind": "picture",
+      "w": 1080,
+      "h": 1920
+    }
+  ]
+}

@@ -1,0 +1,608 @@
+{
+  "folder": "map-tab",
+  "title": "Map",
+  "screens": [
+    {
+      "id": "map-tab-01-home",
+      "file": "map-tab/01-home.png",
+      "label": "Home",
+      "tabbar": true,
+      "plus": true,
+      "next": "map-tab-01c-tap-a-number",
+      "hot": [
+        {
+          "x": 31,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-03-countries",
+          "label": "Countries count"
+        },
+        {
+          "x": 147,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-05-united-states",
+          "label": "States count"
+        },
+        {
+          "x": 263,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "places-tab-01-list",
+          "label": "Cities count"
+        },
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-01-opening",
+          "label": "Year wheel"
+        },
+        {
+          "x": 53,
+          "y": 354,
+          "w": 44,
+          "h": 44,
+          "to": "map-tab-01c-tap-a-number",
+          "label": "Marker, 26 cities"
+        },
+        {
+          "x": 104,
+          "y": 379,
+          "w": 44,
+          "h": 44,
+          "to": "map-tab-01b-touched",
+          "label": "Marker, 35 cities"
+        },
+        {
+          "x": 68,
+          "y": 437,
+          "w": 44,
+          "h": 44,
+          "to": "map-tab-01b-touched",
+          "label": "Marker, 26 cities"
+        },
+        {
+          "x": 22,
+          "y": 430,
+          "w": 46,
+          "h": 56,
+          "to": "map-tab-02-country",
+          "label": "Mexico"
+        }
+      ]
+    },
+    {
+      "id": "map-tab-01c-tap-a-number",
+      "file": "map-tab/01c-tap-a-number.png",
+      "label": "Tap a number",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 31,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-03-countries",
+          "label": "Countries count"
+        },
+        {
+          "x": 147,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-05-united-states",
+          "label": "States count"
+        },
+        {
+          "x": 263,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "places-tab-01-list",
+          "label": "Cities count"
+        },
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-01-opening",
+          "label": "Year wheel"
+        },
+        {
+          "x": 16,
+          "y": 300,
+          "w": 214,
+          "h": 46,
+          "to": "map-tab-01b-touched",
+          "label": "26 cities, tap to zoom in"
+        },
+        {
+          "x": 53,
+          "y": 350,
+          "w": 44,
+          "h": 48,
+          "to": "map-tab-01b-touched",
+          "label": "Marker, 26 cities"
+        },
+        {
+          "x": 104,
+          "y": 379,
+          "w": 44,
+          "h": 44,
+          "to": "map-tab-01b-touched",
+          "label": "Marker, 35 cities"
+        },
+        {
+          "x": 68,
+          "y": 437,
+          "w": 44,
+          "h": 44,
+          "to": "map-tab-01b-touched",
+          "label": "Marker, 26 cities"
+        },
+        {
+          "x": 150,
+          "y": 430,
+          "w": 140,
+          "h": 120,
+          "to": "map-tab-01-home",
+          "label": "Put the label away"
+        }
+      ]
+    },
+    {
+      "id": "map-tab-01b-touched",
+      "file": "map-tab/01b-touched.png",
+      "label": "Pinched in",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 31,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-03-countries",
+          "label": "Countries count"
+        },
+        {
+          "x": 147,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-05-united-states",
+          "label": "States count"
+        },
+        {
+          "x": 263,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "places-tab-01-list",
+          "label": "Cities count"
+        },
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-01-opening",
+          "label": "Year wheel"
+        },
+        {
+          "x": 58,
+          "y": 584,
+          "w": 70,
+          "h": 100,
+          "to": "map-tab-02-country",
+          "label": "Mexico"
+        },
+        {
+          "x": 128,
+          "y": 636,
+          "w": 66,
+          "h": 48,
+          "to": "map-tab-02-country",
+          "label": "Mexico"
+        }
+      ]
+    },
+    {
+      "id": "map-tab-07-zoom-country",
+      "file": "map-tab/07-zoom-country.png",
+      "label": "Portugal, close up",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 31,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-03-countries",
+          "label": "Countries count"
+        },
+        {
+          "x": 147,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-05-united-states",
+          "label": "States count"
+        },
+        {
+          "x": 263,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "places-tab-01-list",
+          "label": "Cities count"
+        },
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-01-opening",
+          "label": "Year wheel"
+        },
+        {
+          "x": 14,
+          "y": 128,
+          "w": 72,
+          "h": 48,
+          "to": "map-tab-01-home",
+          "label": "Back to the globe"
+        }
+      ]
+    },
+    {
+      "id": "map-tab-02-country",
+      "file": "map-tab/02-country.png",
+      "label": "A country tapped",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 31,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-03-countries",
+          "label": "Countries count"
+        },
+        {
+          "x": 147,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-05-united-states",
+          "label": "States count"
+        },
+        {
+          "x": 263,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "places-tab-01-list",
+          "label": "Cities count"
+        },
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-01-opening",
+          "label": "Year wheel"
+        },
+        {
+          "x": 330,
+          "y": 629,
+          "w": 46,
+          "h": 46,
+          "to": "map-tab-01b-touched",
+          "label": "Close"
+        },
+        {
+          "x": 32,
+          "y": 712,
+          "w": 126,
+          "h": 51,
+          "to": "map-tab-03-add",
+          "label": "Add a city"
+        }
+      ]
+    },
+    {
+      "id": "map-tab-04-count",
+      "file": "map-tab/04-count.png",
+      "label": "A count tapped",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 31,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-03-countries",
+          "label": "Countries count"
+        },
+        {
+          "x": 147,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-05-united-states",
+          "label": "States count"
+        },
+        {
+          "x": 263,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "places-tab-01-list",
+          "label": "Cities count"
+        },
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-01-opening",
+          "label": "Year wheel"
+        }
+      ]
+    },
+    {
+      "id": "map-tab-08-your-year",
+      "file": "map-tab/08-your-year.png",
+      "label": "Your 2026 is ready",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 31,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-03-countries",
+          "label": "Countries count"
+        },
+        {
+          "x": 147,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-05-united-states",
+          "label": "States count"
+        },
+        {
+          "x": 263,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "places-tab-01-list",
+          "label": "Cities count"
+        },
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-01-opening",
+          "label": "Year wheel"
+        },
+        {
+          "x": 53,
+          "y": 354,
+          "w": 44,
+          "h": 44,
+          "to": "map-tab-01c-tap-a-number",
+          "label": "Marker, 26 cities"
+        },
+        {
+          "x": 104,
+          "y": 379,
+          "w": 44,
+          "h": 44,
+          "to": "map-tab-01b-touched",
+          "label": "Marker, 35 cities"
+        },
+        {
+          "x": 68,
+          "y": 437,
+          "w": 44,
+          "h": 44,
+          "to": "map-tab-01b-touched",
+          "label": "Marker, 26 cities"
+        },
+        {
+          "x": 22,
+          "y": 430,
+          "w": 46,
+          "h": 56,
+          "to": "map-tab-02-country",
+          "label": "Mexico"
+        },
+        {
+          "x": 16,
+          "y": 707,
+          "w": 370,
+          "h": 72,
+          "to": "share-02-share-2026",
+          "label": "Your 2026 is ready"
+        }
+      ]
+    },
+    {
+      "id": "map-tab-05-sticker-waiting",
+      "file": "map-tab/05-sticker-waiting.png",
+      "label": "A sticker waits",
+      "tabbar": true,
+      "plus": true,
+      "tabs": {
+        "passport": "stick-it-in-00-a-sticker-is-waiting"
+      },
+      "hot": [
+        {
+          "x": 31,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-06-a-country-is-waiting",
+          "label": "Countries count"
+        },
+        {
+          "x": 147,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-05-united-states",
+          "label": "States count"
+        },
+        {
+          "x": 263,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "places-tab-01-list",
+          "label": "Cities count"
+        },
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-01-opening",
+          "label": "Year wheel"
+        },
+        {
+          "x": 276,
+          "y": 683,
+          "w": 102,
+          "h": 45,
+          "to": "pull-a-pin-07-add-date",
+          "label": "Add date"
+        },
+        {
+          "x": 276,
+          "y": 729,
+          "w": 102,
+          "h": 45,
+          "to": "map-tab-01-home",
+          "label": "Undo"
+        },
+        {
+          "x": 16,
+          "y": 679,
+          "w": 256,
+          "h": 100,
+          "to": "passport-06-a-country-is-waiting",
+          "label": "Australia sticker is waiting"
+        }
+      ]
+    },
+    {
+      "id": "map-tab-06-empty",
+      "file": "map-tab/06-empty.png",
+      "label": "Nothing yet",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 16,
+          "y": 644,
+          "w": 370,
+          "h": 51,
+          "to": "first-launch-02-home-lands",
+          "label": "Pick your countries"
+        }
+      ],
+      "tabs": {
+        "map": "map-tab-06-empty"
+      }
+    },
+    {
+      "id": "map-tab-03-add",
+      "file": "map-tab/03-add.png",
+      "label": "Add a place",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 286,
+          "y": 151,
+          "w": 102,
+          "h": 48,
+          "to": "map-tab-01-home",
+          "label": "Cancel"
+        },
+        {
+          "x": 16,
+          "y": 339,
+          "w": 370,
+          "h": 69,
+          "to": "map-tab-03b-add-stays-open",
+          "label": "Add Lisle"
+        },
+        {
+          "x": 16,
+          "y": 480,
+          "w": 370,
+          "h": 72,
+          "to": "pull-a-pin-06-tap-route",
+          "label": "Drop a pin on the map"
+        }
+      ]
+    },
+    {
+      "id": "map-tab-03b-add-stays-open",
+      "file": "map-tab/03b-add-stays-open.png",
+      "label": "Add stays open",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 301,
+          "y": 151,
+          "w": 87,
+          "h": 48,
+          "to": "map-tab-01-home",
+          "label": "Done"
+        },
+        {
+          "x": 16,
+          "y": 267,
+          "w": 370,
+          "h": 70,
+          "to": "photos-02-before-asking",
+          "label": "Find places in my photos"
+        },
+        {
+          "x": 311,
+          "y": 350,
+          "w": 76,
+          "h": 47,
+          "to": "map-tab-03-add",
+          "label": "Undo"
+        },
+        {
+          "x": 16,
+          "y": 480,
+          "w": 370,
+          "h": 72,
+          "to": "pull-a-pin-06-tap-route",
+          "label": "Drop a pin on the map"
+        }
+      ]
+    }
+  ]
+}

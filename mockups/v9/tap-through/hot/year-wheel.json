@@ -1,0 +1,418 @@
+{
+  "folder": "year-wheel",
+  "title": "Year wheel",
+  "screens": [
+    {
+      "id": "year-wheel-01-opening",
+      "file": "year-wheel/01-opening.png",
+      "label": "Opening",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-06-closing",
+          "label": "Close"
+        },
+        {
+          "x": 42,
+          "y": 612,
+          "w": 118,
+          "h": 128,
+          "to": "year-wheel-03-a-year-filling",
+          "label": "Earlier years"
+        },
+        {
+          "x": 168,
+          "y": 718,
+          "w": 66,
+          "h": 66,
+          "to": "year-wheel-03-a-year-filling",
+          "label": "Play"
+        },
+        {
+          "x": 133,
+          "y": 797,
+          "w": 136,
+          "h": 50,
+          "to": "year-wheel-07-share-this-year",
+          "label": "Share 2026"
+        }
+      ]
+    },
+    {
+      "id": "year-wheel-02-first-year",
+      "file": "year-wheel/02-first-year.png",
+      "label": "First year",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-06-closing",
+          "label": "Close"
+        },
+        {
+          "x": 242,
+          "y": 612,
+          "w": 118,
+          "h": 128,
+          "to": "year-wheel-03-a-year-filling",
+          "label": "Later years"
+        },
+        {
+          "x": 168,
+          "y": 718,
+          "w": 66,
+          "h": 66,
+          "to": "year-wheel-03-a-year-filling",
+          "label": "Play"
+        }
+      ]
+    },
+    {
+      "id": "year-wheel-03-a-year-filling",
+      "file": "year-wheel/03-a-year-filling.png",
+      "label": "A year filling in",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-06-closing",
+          "label": "Close"
+        },
+        {
+          "x": 42,
+          "y": 612,
+          "w": 118,
+          "h": 128,
+          "to": "year-wheel-02-first-year",
+          "label": "Earlier years"
+        },
+        {
+          "x": 242,
+          "y": 612,
+          "w": 118,
+          "h": 128,
+          "to": "year-wheel-04-today",
+          "label": "Later years"
+        }
+      ]
+    },
+    {
+      "id": "year-wheel-04-today",
+      "file": "year-wheel/04-today.png",
+      "label": "Today",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-06-closing",
+          "label": "Close"
+        },
+        {
+          "x": 42,
+          "y": 612,
+          "w": 118,
+          "h": 128,
+          "to": "year-wheel-03-a-year-filling",
+          "label": "Earlier years"
+        },
+        {
+          "x": 168,
+          "y": 718,
+          "w": 66,
+          "h": 66,
+          "to": "year-wheel-03-a-year-filling",
+          "label": "Play"
+        },
+        {
+          "x": 133,
+          "y": 797,
+          "w": 136,
+          "h": 50,
+          "to": "year-wheel-07-share-this-year",
+          "label": "Share 2026"
+        }
+      ]
+    },
+    {
+      "id": "year-wheel-07-share-this-year",
+      "file": "year-wheel/07-share-this-year.png",
+      "label": "Share 2026",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 98,
+          "y": 250,
+          "w": 102,
+          "h": 48,
+          "to": "share-01-share-from-passport",
+          "label": "All time"
+        },
+        {
+          "x": 340,
+          "y": 250,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-04-today",
+          "label": "Close"
+        },
+        {
+          "x": 16,
+          "y": 797,
+          "w": 180,
+          "h": 50,
+          "to": "share-picture-2026",
+          "label": "Save image"
+        },
+        {
+          "x": 205,
+          "y": 797,
+          "w": 181,
+          "h": 50,
+          "to": "share-story-2026",
+          "label": "Share"
+        }
+      ]
+    },
+    {
+      "id": "year-wheel-07b-share-first-week",
+      "file": "year-wheel/07b-share-first-week.png",
+      "label": "Three countries",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 340,
+          "y": 250,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-05-no-year-yet",
+          "label": "Close"
+        },
+        {
+          "x": 16,
+          "y": 797,
+          "w": 180,
+          "h": 50,
+          "to": "share-picture-first-week",
+          "label": "Save image"
+        },
+        {
+          "x": 205,
+          "y": 797,
+          "w": 181,
+          "h": 50,
+          "to": "share-story-first-week",
+          "label": "Share"
+        }
+      ]
+    },
+    {
+      "id": "year-wheel-05-no-year-yet",
+      "file": "year-wheel/05-no-year-yet.png",
+      "label": "Some without years",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-06-closing",
+          "label": "Close"
+        },
+        {
+          "x": 242,
+          "y": 616,
+          "w": 152,
+          "h": 172,
+          "to": "year-wheel-08b-skip",
+          "label": "No year yet"
+        },
+        {
+          "x": 138,
+          "y": 797,
+          "w": 126,
+          "h": 50,
+          "to": "year-wheel-08b-skip",
+          "label": "Add years"
+        }
+      ]
+    },
+    {
+      "id": "year-wheel-05b-empty",
+      "file": "year-wheel/05b-empty.png",
+      "label": "No years at all",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-06-closing",
+          "label": "Close"
+        },
+        {
+          "x": 30,
+          "y": 600,
+          "w": 343,
+          "h": 126,
+          "to": "year-wheel-08b-skip",
+          "label": "No year yet"
+        },
+        {
+          "x": 138,
+          "y": 731,
+          "w": 126,
+          "h": 50,
+          "to": "year-wheel-08b-skip",
+          "label": "Add years"
+        },
+        {
+          "x": 104,
+          "y": 789,
+          "w": 194,
+          "h": 50,
+          "to": "photos-02-before-asking",
+          "label": "Look in my photos"
+        }
+      ]
+    },
+    {
+      "id": "year-wheel-08-add-a-year",
+      "file": "year-wheel/08-add-a-year.png",
+      "label": "Add a year",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 32,
+          "y": 775,
+          "w": 124,
+          "h": 50,
+          "to": "year-wheel-05-no-year-yet",
+          "label": "Not now"
+        }
+      ]
+    },
+    {
+      "id": "year-wheel-08b-skip",
+      "file": "year-wheel/08b-skip.png",
+      "label": "Skip a country",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 305,
+          "y": 576,
+          "w": 78,
+          "h": 46,
+          "to": "year-wheel-05-no-year-yet",
+          "label": "Stop"
+        }
+      ]
+    },
+    {
+      "id": "year-wheel-09-clip",
+      "file": "year-wheel/09-clip.png",
+      "label": "Years clip",
+      "kind": "picture",
+      "w": 2052,
+      "h": 1368
+    },
+    {
+      "id": "year-wheel-06-closing",
+      "file": "year-wheel/06-closing.png",
+      "label": "Closed again",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 31,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-03-countries",
+          "label": "Countries count"
+        },
+        {
+          "x": 147,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-05-united-states",
+          "label": "States count"
+        },
+        {
+          "x": 263,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "places-tab-01-list",
+          "label": "Cities count"
+        },
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-01-opening",
+          "label": "Year wheel"
+        },
+        {
+          "x": 53,
+          "y": 354,
+          "w": 44,
+          "h": 44,
+          "to": "map-tab-01c-tap-a-number",
+          "label": "Marker, 26 cities"
+        },
+        {
+          "x": 104,
+          "y": 379,
+          "w": 44,
+          "h": 44,
+          "to": "map-tab-01b-touched",
+          "label": "Marker, 35 cities"
+        },
+        {
+          "x": 68,
+          "y": 437,
+          "w": 44,
+          "h": 44,
+          "to": "map-tab-01b-touched",
+          "label": "Marker, 26 cities"
+        },
+        {
+          "x": 22,
+          "y": 430,
+          "w": 46,
+          "h": 56,
+          "to": "map-tab-02-country",
+          "label": "Mexico"
+        }
+      ],
+      "next": "map-tab-01-home"
+    }
+  ]
+}

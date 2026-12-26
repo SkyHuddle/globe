@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Travel tracker tap-through</title>
+<meta name="claude:search" content="A tap-through of sample screens for a travel tracker app design: map, places, passport with country stickers, year wheel, photos, sharing and settings. Tap where you would tap in the app to move from screen to screen, swipe for the next or previous one, or open the list of screens to jump to any of them. It is dark and shows one phone screen at a time. The screens are pictures with sample data, not a working app.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0C0E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<main id="stage" tabindex="-1" aria-label="App screen">
+  <div id="screens"></div>
+  <p id="message" hidden></p>
+</main>
+<p id="announce" class="unseen" aria-live="polite"></p>
+
+<button id="menu" type="button" aria-label="Screens" aria-haspopup="dialog" aria-expanded="false">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+    <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>
+  </svg>
+</button>
+
+<div id="overlay" hidden>
+  <button id="outside" type="button" tabindex="-1" aria-label="Close the list"></button>
+  <section id="sheet" role="dialog" aria-labelledby="sheet-title">
+    <header>
+      <div class="title-row">
+        <h1 id="sheet-title">Screens</h1>
+        <button id="close" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
+      </div>
+      <p class="quiet">Sample screens. Tap where you would tap in the app.</p>
+      <button id="show-areas" type="button" role="switch" aria-checked="false">
+        <span>Show tap areas</span>
+        <span class="track" aria-hidden="true"><span class="knob"></span></span>
+      </button>
+      <div class="pair">
+        <button id="back" type="button">Back</button>
+        <button id="start-over" type="button">Start over</button>
+      </div>
+    </header>
+    <nav id="list" aria-label="All screens"></nav>
+  </section>
+</div>
+
+<noscript><p class="noscript">This page needs JavaScript to show the screens.</p></noscript>
+<script src="screens.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

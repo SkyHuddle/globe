@@ -1,0 +1,2 @@
+from q_places_board import board
+board('00-large-text-board.png', '/mnt/project-files/mockups/v9/large-text/', [('01-map-large', '1  The Map, large text', 'Counts stay in a row; actions move underneath'), ('02-places-large', '2  Places, large text', 'Taller tiles, facts on two lines, more map'), ('03-increase-contrast', '3  Places, more contrast', 'White facts, clear edges, a solid tab')], w=700, m=70, g=60)

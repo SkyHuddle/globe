@@ -1,0 +1,332 @@
+{
+  "folder": "passport",
+  "title": "Passport",
+  "screens": [
+    {
+      "id": "passport-01-cover",
+      "file": "passport/01-cover.png",
+      "label": "Cover",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 340,
+          "y": 60,
+          "w": 48,
+          "h": 48,
+          "to": "settings-01-settings",
+          "label": "Settings"
+        },
+        {
+          "x": 10,
+          "y": 114,
+          "w": 382,
+          "h": 656,
+          "to": "passport-02-overview",
+          "label": "Open the passport"
+        }
+      ],
+      "next": "passport-02-overview"
+    },
+    {
+      "id": "passport-02-overview",
+      "file": "passport/02-overview.png",
+      "label": "Overview",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 14,
+          "y": 60,
+          "w": 96,
+          "h": 48,
+          "to": "passport-01-cover",
+          "label": "Back to the cover"
+        },
+        {
+          "x": 340,
+          "y": 60,
+          "w": 48,
+          "h": 48,
+          "to": "share-01-share-from-passport",
+          "label": "Share"
+        },
+        {
+          "x": 36,
+          "y": 172,
+          "w": 290,
+          "h": 84,
+          "to": "passport-03-countries",
+          "label": "19 countries"
+        },
+        {
+          "x": 36,
+          "y": 644,
+          "w": 330,
+          "h": 48,
+          "to": "passport-05-united-states",
+          "label": "23 of 50 states"
+        },
+        {
+          "x": 290,
+          "y": 727,
+          "w": 104,
+          "h": 44,
+          "to": "passport-03-countries",
+          "label": "Countries"
+        }
+      ],
+      "next": "passport-03-countries"
+    },
+    {
+      "id": "passport-03-countries",
+      "file": "passport/03-countries.png",
+      "label": "Countries",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 14,
+          "y": 60,
+          "w": 96,
+          "h": 48,
+          "to": "passport-01-cover",
+          "label": "Back to the cover"
+        },
+        {
+          "x": 340,
+          "y": 60,
+          "w": 48,
+          "h": 48,
+          "to": "share-01-share-from-passport",
+          "label": "Share"
+        },
+        {
+          "x": 206,
+          "y": 178,
+          "w": 84,
+          "h": 92,
+          "to": "passport-04-turned-over",
+          "label": "Portugal sticker"
+        },
+        {
+          "x": 122,
+          "y": 173,
+          "w": 82,
+          "h": 98,
+          "to": "share-03-share-sticker",
+          "label": "Hold Iceland sticker"
+        },
+        {
+          "x": 8,
+          "y": 727,
+          "w": 104,
+          "h": 44,
+          "to": "passport-02-overview",
+          "label": "Overview"
+        },
+        {
+          "x": 264,
+          "y": 727,
+          "w": 130,
+          "h": 44,
+          "to": "passport-05-united-states",
+          "label": "United States"
+        }
+      ],
+      "next": "passport-05-united-states"
+    },
+    {
+      "id": "passport-04-turned-over",
+      "file": "passport/04-turned-over.png",
+      "label": "Turned over",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 36,
+          "y": 176,
+          "w": 334,
+          "h": 382,
+          "to": "passport-03-countries",
+          "label": "Turn the sticker back"
+        },
+        {
+          "x": 104,
+          "y": 579,
+          "w": 194,
+          "h": 51,
+          "to": "places-tab-12-one-country",
+          "label": "Open in Places"
+        },
+        {
+          "x": 110,
+          "y": 726,
+          "w": 182,
+          "h": 46,
+          "to": "passport-03-countries",
+          "label": "Tap to turn back"
+        }
+      ],
+      "next": "passport-05-united-states"
+    },
+    {
+      "id": "passport-05-united-states",
+      "file": "passport/05-united-states.png",
+      "label": "United States",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 14,
+          "y": 60,
+          "w": 96,
+          "h": 48,
+          "to": "passport-01-cover",
+          "label": "Back to the cover"
+        },
+        {
+          "x": 340,
+          "y": 60,
+          "w": 48,
+          "h": 48,
+          "to": "share-01-share-from-passport",
+          "label": "Share"
+        },
+        {
+          "x": 8,
+          "y": 727,
+          "w": 104,
+          "h": 44,
+          "to": "passport-03-countries",
+          "label": "Countries"
+        }
+      ],
+      "next": "passport-07-overview-while-it-waits"
+    },
+    {
+      "id": "passport-07-overview-while-it-waits",
+      "file": "passport/07-overview-while-it-waits.png",
+      "label": "Overview, sticker waiting",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 14,
+          "y": 60,
+          "w": 96,
+          "h": 48,
+          "to": "stick-it-in-00-a-sticker-is-waiting",
+          "label": "Back to the cover"
+        },
+        {
+          "x": 340,
+          "y": 60,
+          "w": 48,
+          "h": 48,
+          "to": "share-01-share-from-passport",
+          "label": "Share"
+        },
+        {
+          "x": 36,
+          "y": 172,
+          "w": 300,
+          "h": 84,
+          "to": "passport-06-a-country-is-waiting",
+          "label": "20 countries"
+        },
+        {
+          "x": 36,
+          "y": 644,
+          "w": 330,
+          "h": 48,
+          "to": "passport-05-united-states",
+          "label": "23 of 50 states"
+        },
+        {
+          "x": 16,
+          "y": 712,
+          "w": 208,
+          "h": 66,
+          "to": "stick-it-in-02-in-your-hand",
+          "label": "Australia sticker",
+          "drag": true
+        },
+        {
+          "x": 228,
+          "y": 722,
+          "w": 160,
+          "h": 54,
+          "to": "stick-it-in-03-stuck",
+          "label": "Stick it for me"
+        }
+      ],
+      "next": "passport-06-a-country-is-waiting",
+      "tabs": {
+        "passport": "stick-it-in-00-a-sticker-is-waiting"
+      }
+    },
+    {
+      "id": "passport-06-a-country-is-waiting",
+      "file": "passport/06-a-country-is-waiting.png",
+      "label": "Countries, sticker waiting",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 14,
+          "y": 60,
+          "w": 96,
+          "h": 48,
+          "to": "stick-it-in-00-a-sticker-is-waiting",
+          "label": "Back to the cover"
+        },
+        {
+          "x": 340,
+          "y": 60,
+          "w": 48,
+          "h": 48,
+          "to": "share-01-share-from-passport",
+          "label": "Share"
+        },
+        {
+          "x": 16,
+          "y": 712,
+          "w": 208,
+          "h": 66,
+          "to": "stick-it-in-02-in-your-hand",
+          "label": "Australia sticker",
+          "drag": true
+        },
+        {
+          "x": 228,
+          "y": 722,
+          "w": 160,
+          "h": 54,
+          "to": "stick-it-in-03-stuck",
+          "label": "Stick it for me"
+        },
+        {
+          "x": 206,
+          "y": 178,
+          "w": 84,
+          "h": 92,
+          "to": "passport-04-turned-over",
+          "label": "Portugal sticker"
+        },
+        {
+          "x": 122,
+          "y": 173,
+          "w": 82,
+          "h": 98,
+          "to": "share-03-share-sticker",
+          "label": "Hold Iceland sticker"
+        }
+      ],
+      "next": "stick-it-in-02-in-your-hand",
+      "tabs": {
+        "passport": "stick-it-in-00-a-sticker-is-waiting"
+      }
+    }
+  ]
+}

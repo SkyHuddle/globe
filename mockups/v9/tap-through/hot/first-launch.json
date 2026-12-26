@@ -1,0 +1,171 @@
+{
+  "folder": "first-launch",
+  "title": "First launch",
+  "screens": [
+    {
+      "id": "first-launch-01-wheres-home",
+      "file": "first-launch/01-wheres-home.png",
+      "label": "Where's home?",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {"x": 310, "y": 60, "w": 76, "h": 47, "to": "map-tab-06-empty", "label": "Skip"},
+        {"x": 16, "y": 440, "w": 370, "h": 54, "to": "first-launch-02-home-lands", "label": "Chicago, Illinois"},
+        {"x": 306, "y": 745, "w": 92, "h": 45, "to": "first-launch-02-home-lands", "label": "Go key"}
+      ]
+    },
+    {
+      "id": "first-launch-02-home-lands",
+      "file": "first-launch/02-home-lands.png",
+      "label": "Home lands",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {"x": 14, "y": 128, "w": 48, "h": 48, "to": "first-launch-01-wheres-home", "label": "Back"},
+        {"x": 228, "y": 592, "w": 158, "h": 46, "to": "first-launch-03-the-wall", "label": "Canada"},
+        {"x": 16, "y": 644, "w": 142, "h": 46, "to": "first-launch-03-the-wall", "label": "Mexico"},
+        {"x": 166, "y": 644, "w": 220, "h": 46, "to": "first-launch-03-the-wall", "label": "United Kingdom"},
+        {"x": 16, "y": 696, "w": 129, "h": 46, "to": "first-launch-03-the-wall", "label": "France"},
+        {"x": 152, "y": 696, "w": 107, "h": 46, "to": "first-launch-03-the-wall", "label": "Italy"},
+        {"x": 267, "y": 696, "w": 119, "h": 46, "to": "first-launch-03-the-wall", "label": "Spain"},
+        {"x": 14, "y": 798, "w": 48, "h": 48, "to": "first-launch-07-search", "label": "Search"},
+        {"x": 68, "y": 797, "w": 318, "h": 50, "to": "first-launch-04-us-states", "label": "Next: US states"}
+      ]
+    },
+    {
+      "id": "first-launch-03-the-wall",
+      "file": "first-launch/03-the-wall.png",
+      "label": "Pick your countries",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {"x": 14, "y": 128, "w": 48, "h": 48, "to": "first-launch-02-home-lands", "label": "Back"},
+        {"x": 14, "y": 798, "w": 48, "h": 48, "to": "first-launch-07-search", "label": "Search"},
+        {"x": 68, "y": 797, "w": 318, "h": 50, "to": "first-launch-04-us-states", "label": "Next: US states"}
+      ]
+    },
+    {
+      "id": "first-launch-03b-three-is-enough",
+      "file": "first-launch/03b-three-is-enough.png",
+      "label": "Three is enough",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {"x": 14, "y": 128, "w": 48, "h": 48, "to": "first-launch-02-home-lands", "label": "Back"},
+        {"x": 14, "y": 798, "w": 48, "h": 48, "to": "first-launch-07-search", "label": "Search"},
+        {"x": 68, "y": 797, "w": 318, "h": 50, "to": "first-launch-04-us-states", "label": "Next: US states"}
+      ]
+    },
+    {
+      "id": "first-launch-07-search",
+      "file": "first-launch/07-search.png",
+      "label": "Search for one",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {"x": 303, "y": 396, "w": 83, "h": 46, "to": "first-launch-03-the-wall", "label": "Done"}
+      ]
+    },
+    {
+      "id": "first-launch-04-us-states",
+      "file": "first-launch/04-us-states.png",
+      "label": "US states",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {"x": 14, "y": 128, "w": 48, "h": 48, "to": "first-launch-03-the-wall", "label": "Back"},
+        {"x": 16, "y": 797, "w": 156, "h": 50, "to": "first-launch-04b-states-as-a-list", "label": "Show as a list"},
+        {"x": 180, "y": 797, "w": 206, "h": 50, "to": "first-launch-05-ready", "label": "Done"}
+      ]
+    },
+    {
+      "id": "first-launch-04b-states-as-a-list",
+      "file": "first-launch/04b-states-as-a-list.png",
+      "label": "States as a list",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {"x": 14, "y": 128, "w": 48, "h": 48, "to": "first-launch-03-the-wall", "label": "Back"},
+        {"x": 16, "y": 797, "w": 152, "h": 50, "to": "first-launch-04-us-states", "label": "Show as tiles"},
+        {"x": 176, "y": 797, "w": 210, "h": 50, "to": "first-launch-05-ready", "label": "Done"}
+      ]
+    },
+    {
+      "id": "first-launch-05-ready",
+      "file": "first-launch/05-ready.png",
+      "label": "Look where you've been",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {"x": 0, "y": 0, "w": 402, "h": 874, "to": "first-launch-05a-passport-waits", "label": "Continue"}
+      ]
+    },
+    {
+      "id": "first-launch-05a-passport-waits",
+      "file": "first-launch/05a-passport-waits.png",
+      "label": "Your passport is ready",
+      "tabbar": true,
+      "plus": true,
+      "tabs": {"map": "first-launch-05b-then-the-plus", "places": "first-launch-06-places-first-minute", "passport": "stick-it-in-05a-day-one"},
+      "hot": [
+        {"x": 31, "y": 58, "w": 108, "h": 68, "to": "stick-it-in-05a-day-one", "label": "Countries count"},
+        {"x": 147, "y": 58, "w": 108, "h": 68, "to": "passport-05-united-states", "label": "States count"},
+        {"x": 263, "y": 58, "w": 108, "h": 68, "to": "first-launch-06-places-first-minute", "label": "City count"},
+        {"x": 16, "y": 679, "w": 370, "h": 100, "to": "stick-it-in-05a-day-one", "label": "Your passport is ready"}
+      ]
+    },
+    {
+      "id": "first-launch-05b-then-the-plus",
+      "file": "first-launch/05b-then-the-plus.png",
+      "label": "Then the plus",
+      "tabbar": true,
+      "plus": true,
+      "tabs": {"places": "first-launch-06-places-first-minute", "passport": "stick-it-in-05a-day-one"},
+      "hot": [
+        {"x": 31, "y": 58, "w": 108, "h": 68, "to": "stick-it-in-05a-day-one", "label": "Countries count"},
+        {"x": 147, "y": 58, "w": 108, "h": 68, "to": "passport-05-united-states", "label": "States count"},
+        {"x": 263, "y": 58, "w": 108, "h": 68, "to": "first-launch-06-places-first-minute", "label": "City count"}
+      ]
+    },
+    {
+      "id": "first-launch-06-places-first-minute",
+      "file": "first-launch/06-places-first-minute.png",
+      "label": "Places, first minute",
+      "tabbar": true,
+      "plus": true,
+      "tabs": {"map": "first-launch-05b-then-the-plus", "places": "first-launch-06-places-first-minute", "passport": "stick-it-in-05a-day-one"},
+      "hot": [
+        {"x": 16, "y": 140, "w": 370, "h": 44, "to": "places-tab-07-search", "label": "Search places"},
+        {"x": 16, "y": 192, "w": 370, "h": 88, "to": "places-tab-06-united-states", "label": "United States"},
+        {"x": 16, "y": 333, "w": 370, "h": 88, "to": "first-launch-09-country-with-no-cities", "label": "Bahamas"}
+      ]
+    },
+    {
+      "id": "first-launch-09-country-with-no-cities",
+      "file": "first-launch/09-country-with-no-cities.png",
+      "label": "Country with no cities",
+      "tabbar": true,
+      "plus": true,
+      "tabs": {"map": "first-launch-05b-then-the-plus", "places": "first-launch-06-places-first-minute", "passport": "stick-it-in-05a-day-one"},
+      "hot": [
+        {"x": 16, "y": 140, "w": 370, "h": 44, "to": "places-tab-07-search", "label": "Search places"},
+        {"x": 16, "y": 192, "w": 370, "h": 88, "to": "places-tab-06-united-states", "label": "United States"},
+        {"x": 334, "y": 354, "w": 44, "h": 46, "to": "first-launch-06-places-first-minute", "label": "Close the Bahamas"},
+        {"x": 32, "y": 585, "w": 338, "h": 50, "to": "photos-08-add-sheet-row", "label": "Add a city in the Bahamas"}
+      ]
+    },
+    {
+      "id": "first-launch-08-photos-later",
+      "file": "first-launch/08-photos-later.png",
+      "label": "Photos, days later",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {"x": 16, "y": 140, "w": 370, "h": 44, "to": "places-tab-07-search", "label": "Search places"},
+        {"x": 32, "y": 381, "w": 112, "h": 50, "to": "places-tab-01-list", "label": "Not now"},
+        {"x": 152, "y": 381, "w": 218, "h": 50, "to": "photos-02-before-asking", "label": "Look in my photos"},
+        {"x": 16, "y": 455, "w": 370, "h": 88, "to": "places-tab-06-united-states", "label": "United States"}
+      ]
+    }
+  ]
+}

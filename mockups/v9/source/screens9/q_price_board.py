@@ -1,0 +1,2 @@
+from q_places_board import board
+board('00-price-board.png', '/mnt/project-files/mockups/v9/price/', [('01-reaching-for-an-extra', '1  Reaching for an extra', 'One quiet word on 2026. No lock'), ('02-price', '2  The price page', 'Free first, then four extras, once'), ('03-unlocked', '3  Unlocked', 'Thank you, and 2026 is open'), ('04-in-settings', '4  In Settings', 'One added row, after buying'), ('04b-in-settings-before', '4b  Before buying', 'The same row. It never asks')], w=550, m=56, g=34)

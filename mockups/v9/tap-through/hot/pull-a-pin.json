@@ -1,0 +1,501 @@
+{
+  "folder": "pull-a-pin",
+  "title": "Add a place and Pull a pin",
+  "screens": [
+    {
+      "id": "pull-a-pin-01-lift-off",
+      "file": "pull-a-pin/01-lift-off.png",
+      "label": "Lift-off",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 308,
+          "y": 678,
+          "w": 70,
+          "h": 106,
+          "to": "pull-a-pin-02b-turn-the-globe",
+          "label": "Drag the pin",
+          "drag": true
+        },
+        {
+          "x": 324,
+          "y": 791,
+          "w": 62,
+          "h": 62,
+          "to": "map-tab-01-home",
+          "label": "Put the pin back"
+        }
+      ]
+    },
+    {
+      "id": "pull-a-pin-02b-turn-the-globe",
+      "file": "pull-a-pin/02b-turn-the-globe.png",
+      "label": "On the way",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 6,
+          "y": 404,
+          "w": 109,
+          "h": 146,
+          "to": "pull-a-pin-02-over-the-map",
+          "label": "Keep dragging the pin",
+          "drag": true
+        },
+        {
+          "x": 274,
+          "y": 797,
+          "w": 112,
+          "h": 50,
+          "to": "map-tab-01-home",
+          "label": "Cancel"
+        }
+      ]
+    },
+    {
+      "id": "pull-a-pin-02-over-the-map",
+      "file": "pull-a-pin/02-over-the-map.png",
+      "label": "Over the map",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 242,
+          "y": 506,
+          "w": 74,
+          "h": 144,
+          "to": "pull-a-pin-03-let-go",
+          "label": "Let go of the pin",
+          "drag": true
+        },
+        {
+          "x": 84,
+          "y": 798,
+          "w": 122,
+          "h": 48,
+          "to": "pull-a-pin-03-let-go",
+          "label": "Let go to add"
+        },
+        {
+          "x": 274,
+          "y": 797,
+          "w": 112,
+          "h": 50,
+          "to": "map-tab-01-home",
+          "label": "Cancel"
+        }
+      ]
+    },
+    {
+      "id": "pull-a-pin-03-let-go",
+      "file": "pull-a-pin/03-let-go.png",
+      "label": "Let go",
+      "tabbar": true,
+      "plus": true,
+      "tabs": {
+        "passport": "stick-it-in-00-a-sticker-is-waiting"
+      },
+      "hot": [
+        {
+          "x": 31,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-06-a-country-is-waiting",
+          "label": "Countries count"
+        },
+        {
+          "x": 147,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-05-united-states",
+          "label": "States count"
+        },
+        {
+          "x": 263,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "places-tab-01-list",
+          "label": "Cities count"
+        },
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-01-opening",
+          "label": "Year wheel"
+        },
+        {
+          "x": 276,
+          "y": 683,
+          "w": 102,
+          "h": 45,
+          "to": "pull-a-pin-07-add-date",
+          "label": "Add date"
+        },
+        {
+          "x": 276,
+          "y": 729,
+          "w": 102,
+          "h": 45,
+          "to": "map-tab-01-home",
+          "label": "Undo"
+        },
+        {
+          "x": 155,
+          "y": 460,
+          "w": 212,
+          "h": 208,
+          "to": "pull-a-pin-04-new-country",
+          "label": "Australia"
+        },
+        {
+          "x": 16,
+          "y": 679,
+          "w": 256,
+          "h": 100,
+          "to": "passport-06-a-country-is-waiting",
+          "label": "Australia sticker is waiting"
+        }
+      ]
+    },
+    {
+      "id": "pull-a-pin-04-new-country",
+      "file": "pull-a-pin/04-new-country.png",
+      "label": "A new country",
+      "tabbar": true,
+      "plus": true,
+      "tabs": {
+        "passport": "stick-it-in-00-a-sticker-is-waiting"
+      },
+      "hot": [
+        {
+          "x": 31,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-06-a-country-is-waiting",
+          "label": "Countries count"
+        },
+        {
+          "x": 147,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-05-united-states",
+          "label": "States count"
+        },
+        {
+          "x": 263,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "places-tab-01-list",
+          "label": "Cities count"
+        },
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-01-opening",
+          "label": "Year wheel"
+        },
+        {
+          "x": 276,
+          "y": 683,
+          "w": 102,
+          "h": 45,
+          "to": "pull-a-pin-07-add-date",
+          "label": "Add date"
+        },
+        {
+          "x": 276,
+          "y": 729,
+          "w": 102,
+          "h": 45,
+          "to": "map-tab-01-home",
+          "label": "Undo"
+        },
+        {
+          "x": 16,
+          "y": 679,
+          "w": 256,
+          "h": 100,
+          "to": "passport-06-a-country-is-waiting",
+          "label": "Australia sticker is waiting"
+        }
+      ]
+    },
+    {
+      "id": "pull-a-pin-07-add-date",
+      "file": "pull-a-pin/07-add-date.png",
+      "label": "Add date",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 32,
+          "y": 661,
+          "w": 62,
+          "h": 44,
+          "to": "pull-a-pin-07b-add-date-picked",
+          "label": "2026"
+        },
+        {
+          "x": 32,
+          "y": 775,
+          "w": 124,
+          "h": 50,
+          "to": "pull-a-pin-04-new-country",
+          "label": "Not now"
+        }
+      ]
+    },
+    {
+      "id": "pull-a-pin-07b-add-date-picked",
+      "file": "pull-a-pin/07b-add-date-picked.png",
+      "label": "A year is picked",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 32,
+          "y": 775,
+          "w": 124,
+          "h": 50,
+          "to": "pull-a-pin-04-new-country",
+          "label": "Not now"
+        },
+        {
+          "x": 164,
+          "y": 775,
+          "w": 206,
+          "h": 50,
+          "to": "pull-a-pin-04-new-country",
+          "label": "Save"
+        }
+      ]
+    },
+    {
+      "id": "pull-a-pin-05-one-more-city",
+      "file": "pull-a-pin/05-one-more-city.png",
+      "label": "Just one more city",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 31,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-03-countries",
+          "label": "Countries count"
+        },
+        {
+          "x": 147,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-05-united-states",
+          "label": "States count"
+        },
+        {
+          "x": 263,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "places-tab-01-list",
+          "label": "Cities count"
+        },
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-01-opening",
+          "label": "Year wheel"
+        },
+        {
+          "x": 306,
+          "y": 728,
+          "w": 75,
+          "h": 45,
+          "to": "map-tab-01b-touched",
+          "label": "Undo"
+        }
+      ]
+    },
+    {
+      "id": "pull-a-pin-06-tap-route",
+      "file": "pull-a-pin/06-tap-route.png",
+      "label": "Without dragging",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 16,
+          "y": 797,
+          "w": 112,
+          "h": 50,
+          "to": "map-tab-01-home",
+          "label": "Cancel"
+        },
+        {
+          "x": 136,
+          "y": 797,
+          "w": 250,
+          "h": 50,
+          "to": "pull-a-pin-03-let-go",
+          "label": "Add Sydney"
+        }
+      ]
+    },
+    {
+      "id": "pull-a-pin-08-dropped-on-the-sea",
+      "file": "pull-a-pin/08-dropped-on-the-sea.png",
+      "label": "Dropped on the sea",
+      "tabbar": true,
+      "plus": false,
+      "hot": [
+        {
+          "x": 31,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-03-countries",
+          "label": "Countries count"
+        },
+        {
+          "x": 147,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-05-united-states",
+          "label": "States count"
+        },
+        {
+          "x": 263,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "places-tab-01-list",
+          "label": "Cities count"
+        },
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-01-opening",
+          "label": "Year wheel"
+        },
+        {
+          "x": 53,
+          "y": 354,
+          "w": 44,
+          "h": 44,
+          "to": "map-tab-01c-tap-a-number",
+          "label": "Marker, 26 cities"
+        },
+        {
+          "x": 104,
+          "y": 379,
+          "w": 44,
+          "h": 44,
+          "to": "map-tab-01b-touched",
+          "label": "Marker, 35 cities"
+        },
+        {
+          "x": 68,
+          "y": 437,
+          "w": 44,
+          "h": 44,
+          "to": "map-tab-01b-touched",
+          "label": "Marker, 26 cities"
+        },
+        {
+          "x": 22,
+          "y": 430,
+          "w": 46,
+          "h": 56,
+          "to": "map-tab-02-country",
+          "label": "Mexico"
+        },
+        {
+          "x": 289,
+          "y": 524,
+          "w": 55,
+          "h": 80,
+          "to": "pull-a-pin-01-lift-off",
+          "label": "The pin, flying home",
+          "drag": true
+        },
+        {
+          "x": 324,
+          "y": 791,
+          "w": 62,
+          "h": 62,
+          "to": "pull-a-pin-01-lift-off",
+          "label": "Pull the pin again",
+          "drag": true
+        }
+      ]
+    },
+    {
+      "id": "pull-a-pin-08b-near-miss",
+      "file": "pull-a-pin/08b-near-miss.png",
+      "label": "A near miss",
+      "tabbar": true,
+      "plus": true,
+      "hot": [
+        {
+          "x": 31,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-03-countries",
+          "label": "Countries count"
+        },
+        {
+          "x": 147,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "passport-05-united-states",
+          "label": "States count"
+        },
+        {
+          "x": 263,
+          "y": 58,
+          "w": 108,
+          "h": 68,
+          "to": "places-tab-01-list",
+          "label": "Cities count"
+        },
+        {
+          "x": 340,
+          "y": 128,
+          "w": 48,
+          "h": 48,
+          "to": "year-wheel-01-opening",
+          "label": "Year wheel"
+        },
+        {
+          "x": 312,
+          "y": 466,
+          "w": 54,
+          "h": 82,
+          "to": "pull-a-pin-02-over-the-map",
+          "label": "Drag the pin again",
+          "drag": true
+        }
+      ]
+    }
+  ]
+}

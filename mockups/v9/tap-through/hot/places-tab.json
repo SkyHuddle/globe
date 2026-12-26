@@ -1,0 +1,615 @@
+{
+ "folder": "places-tab",
+ "title": "Places",
+ "screens": [
+  {
+   "id": "places-tab-01-list",
+   "file": "places-tab/01-list.png",
+   "label": "The list",
+   "tabbar": true,
+   "plus": true,
+   "hot": [
+    {
+     "x": 16,
+     "y": 139,
+     "w": 226,
+     "h": 46,
+     "to": "places-tab-07-search",
+     "label": "Search places"
+    },
+    {
+     "x": 249,
+     "y": 139,
+     "w": 137,
+     "h": 46,
+     "to": "places-tab-10-order-menu",
+     "label": "Order"
+    },
+    {
+     "x": 16,
+     "y": 418,
+     "w": 370,
+     "h": 88,
+     "to": "places-tab-05-country-open",
+     "label": "United Kingdom"
+    }
+   ]
+  },
+  {
+   "id": "places-tab-10-order-menu",
+   "file": "places-tab/10-order-menu.png",
+   "label": "Order menu",
+   "tabbar": false,
+   "plus": false,
+   "hot": [
+    {
+     "x": 249,
+     "y": 139,
+     "w": 137,
+     "h": 46,
+     "to": "places-tab-01-list",
+     "label": "Close menu"
+    },
+    {
+     "x": 166,
+     "y": 196,
+     "w": 220,
+     "h": 49,
+     "to": "places-tab-01-list",
+     "label": "Latest first"
+    },
+    {
+     "x": 166,
+     "y": 245,
+     "w": 220,
+     "h": 49,
+     "to": "places-tab-08-by-continent",
+     "label": "By continent"
+    },
+    {
+     "x": 16,
+     "y": 354,
+     "w": 370,
+     "h": 430,
+     "to": "places-tab-01-list",
+     "label": "Close menu"
+    }
+   ],
+   "next": "places-tab-08-by-continent"
+  },
+  {
+   "id": "places-tab-08-by-continent",
+   "file": "places-tab/08-by-continent.png",
+   "label": "By continent",
+   "tabbar": true,
+   "plus": true,
+   "hot": [
+    {
+     "x": 16,
+     "y": 139,
+     "w": 211,
+     "h": 46,
+     "to": "places-tab-07-search",
+     "label": "Search places"
+    },
+    {
+     "x": 234,
+     "y": 139,
+     "w": 152,
+     "h": 46,
+     "to": "places-tab-10-order-menu",
+     "label": "Order"
+    },
+    {
+     "x": 16,
+     "y": 226,
+     "w": 370,
+     "h": 88,
+     "to": "places-tab-06-united-states",
+     "label": "United States"
+    },
+    {
+     "x": 16,
+     "y": 610,
+     "w": 370,
+     "h": 88,
+     "to": "places-tab-02-canada",
+     "label": "Canada"
+    }
+   ]
+  },
+  {
+   "id": "places-tab-06-united-states",
+   "file": "places-tab/06-united-states.png",
+   "label": "United States",
+   "tabbar": true,
+   "plus": true,
+   "hot": [
+    {
+     "x": 198,
+     "y": 57,
+     "w": 45,
+     "h": 46,
+     "to": "places-tab-07-search",
+     "label": "Search"
+    },
+    {
+     "x": 247,
+     "y": 57,
+     "w": 141,
+     "h": 46,
+     "to": "places-tab-10-order-menu",
+     "label": "Order"
+    },
+    {
+     "x": 333,
+     "y": 131,
+     "w": 44,
+     "h": 44,
+     "to": "places-tab-01-list",
+     "label": "Close country"
+    }
+   ]
+  },
+  {
+   "id": "places-tab-02-canada",
+   "file": "places-tab/02-canada.png",
+   "label": "Canada opened",
+   "tabbar": true,
+   "plus": true,
+   "hot": [
+    {
+     "x": 198,
+     "y": 57,
+     "w": 45,
+     "h": 46,
+     "to": "places-tab-07-search",
+     "label": "Search"
+    },
+    {
+     "x": 247,
+     "y": 57,
+     "w": 141,
+     "h": 46,
+     "to": "places-tab-10-order-menu",
+     "label": "Order"
+    },
+    {
+     "x": 333,
+     "y": 131,
+     "w": 44,
+     "h": 44,
+     "to": "places-tab-01-list",
+     "label": "Close country"
+    },
+    {
+     "x": 24,
+     "y": 655,
+     "w": 354,
+     "h": 52,
+     "to": "places-tab-04-province",
+     "label": "Ontario"
+    }
+   ]
+  },
+  {
+   "id": "places-tab-04-province",
+   "file": "places-tab/04-province.png",
+   "label": "Ontario unfolded",
+   "tabbar": true,
+   "plus": true,
+   "hot": [
+    {
+     "x": 198,
+     "y": 57,
+     "w": 45,
+     "h": 46,
+     "to": "places-tab-07-search",
+     "label": "Search"
+    },
+    {
+     "x": 247,
+     "y": 57,
+     "w": 141,
+     "h": 46,
+     "to": "places-tab-10-order-menu",
+     "label": "Order"
+    },
+    {
+     "x": 333,
+     "y": 131,
+     "w": 44,
+     "h": 44,
+     "to": "places-tab-01-list",
+     "label": "Close country"
+    },
+    {
+     "x": 22,
+     "y": 358,
+     "w": 357,
+     "h": 46,
+     "to": "places-tab-02-canada",
+     "label": "Fold Ontario"
+    },
+    {
+     "x": 60,
+     "y": 489,
+     "w": 175,
+     "h": 44,
+     "to": "map-tab-03-add",
+     "label": "Add a city"
+    },
+    {
+     "x": 24,
+     "y": 597,
+     "w": 300,
+     "h": 50,
+     "to": "map-tab-03-add",
+     "label": "Add a city in Canada"
+    }
+   ]
+  },
+  {
+   "id": "places-tab-05-country-open",
+   "file": "places-tab/05-country-open.png",
+   "label": "United Kingdom",
+   "tabbar": true,
+   "plus": true,
+   "hot": [
+    {
+     "x": 198,
+     "y": 57,
+     "w": 45,
+     "h": 46,
+     "to": "places-tab-07-search",
+     "label": "Search"
+    },
+    {
+     "x": 247,
+     "y": 57,
+     "w": 141,
+     "h": 46,
+     "to": "places-tab-10-order-menu",
+     "label": "Order"
+    },
+    {
+     "x": 287,
+     "y": 227,
+     "w": 44,
+     "h": 44,
+     "to": "places-tab-09-country-menu",
+     "label": "More"
+    },
+    {
+     "x": 333,
+     "y": 227,
+     "w": 44,
+     "h": 44,
+     "to": "places-tab-01-list",
+     "label": "Close country"
+    },
+    {
+     "x": 22,
+     "y": 382,
+     "w": 184,
+     "h": 44,
+     "to": "places-tab-13-remove-a-place",
+     "label": "Bath, swipe actions",
+     "drag": true
+    },
+    {
+     "x": 22,
+     "y": 470,
+     "w": 184,
+     "h": 44,
+     "to": "places-tab-14-place-sheet",
+     "label": "Edinburgh"
+    },
+    {
+     "x": 22,
+     "y": 645,
+     "w": 184,
+     "h": 46,
+     "to": "map-tab-03-add",
+     "label": "Add a city"
+    }
+   ]
+  },
+  {
+   "id": "places-tab-09-country-menu",
+   "file": "places-tab/09-country-menu.png",
+   "label": "Country menu",
+   "tabbar": false,
+   "plus": false,
+   "hot": [
+    {
+     "x": 287,
+     "y": 227,
+     "w": 44,
+     "h": 44,
+     "to": "places-tab-05-country-open",
+     "label": "Close menu"
+    },
+    {
+     "x": 333,
+     "y": 227,
+     "w": 44,
+     "h": 44,
+     "to": "places-tab-05-country-open",
+     "label": "Close menu, arrow"
+    },
+    {
+     "x": 157,
+     "y": 329,
+     "w": 220,
+     "h": 49,
+     "to": "map-tab-03-add",
+     "label": "Add a city"
+    },
+    {
+     "x": 16,
+     "y": 446,
+     "w": 370,
+     "h": 330,
+     "to": "places-tab-05-country-open",
+     "label": "Close menu"
+    }
+   ]
+  },
+  {
+   "id": "places-tab-14-place-sheet",
+   "file": "places-tab/14-place-sheet.png",
+   "label": "A city",
+   "tabbar": false,
+   "plus": false,
+   "hot": [
+    {
+     "x": 336,
+     "y": 513,
+     "w": 48,
+     "h": 48,
+     "to": "places-tab-05-country-open",
+     "label": "Close"
+    },
+    {
+     "x": 0,
+     "y": 110,
+     "w": 402,
+     "h": 385,
+     "to": "places-tab-05-country-open",
+     "label": "Close"
+    }
+   ]
+  },
+  {
+   "id": "places-tab-13-remove-a-place",
+   "file": "places-tab/13-remove-a-place.png",
+   "label": "Remove a city",
+   "tabbar": false,
+   "plus": false,
+   "hot": [
+    {
+     "x": 324,
+     "y": 379,
+     "w": 48,
+     "h": 50,
+     "to": "places-tab-13b-removed",
+     "label": "Remove Bath"
+    },
+    {
+     "x": 16,
+     "y": 110,
+     "w": 370,
+     "h": 264,
+     "to": "places-tab-05-country-open",
+     "label": "Close actions"
+    },
+    {
+     "x": 16,
+     "y": 432,
+     "w": 370,
+     "h": 340,
+     "to": "places-tab-05-country-open",
+     "label": "Close actions"
+    },
+    {
+     "x": 16,
+     "y": 379,
+     "w": 246,
+     "h": 50,
+     "to": "places-tab-05-country-open",
+     "label": "Bath, close actions"
+    }
+   ]
+  },
+  {
+   "id": "places-tab-13b-removed",
+   "file": "places-tab/13b-removed.png",
+   "label": "Bath removed",
+   "tabbar": true,
+   "plus": true,
+   "hot": [
+    {
+     "x": 198,
+     "y": 57,
+     "w": 45,
+     "h": 46,
+     "to": "places-tab-07-search",
+     "label": "Search"
+    },
+    {
+     "x": 247,
+     "y": 57,
+     "w": 141,
+     "h": 46,
+     "to": "places-tab-10-order-menu",
+     "label": "Order"
+    },
+    {
+     "x": 333,
+     "y": 227,
+     "w": 44,
+     "h": 44,
+     "to": "places-tab-01-list",
+     "label": "Close country"
+    },
+    {
+     "x": 22,
+     "y": 601,
+     "w": 184,
+     "h": 46,
+     "to": "map-tab-03-add",
+     "label": "Add a city"
+    },
+    {
+     "x": 306,
+     "y": 724,
+     "w": 78,
+     "h": 52,
+     "to": "places-tab-05-country-open",
+     "label": "Undo"
+    }
+   ]
+  },
+  {
+   "id": "places-tab-03-australia",
+   "file": "places-tab/03-australia.png",
+   "label": "Australia opened",
+   "tabbar": true,
+   "plus": true,
+   "hot": [
+    {
+     "x": 198,
+     "y": 57,
+     "w": 45,
+     "h": 46,
+     "to": "places-tab-07-search",
+     "label": "Search"
+    },
+    {
+     "x": 247,
+     "y": 57,
+     "w": 141,
+     "h": 46,
+     "to": "places-tab-10-order-menu",
+     "label": "Order"
+    },
+    {
+     "x": 333,
+     "y": 272,
+     "w": 44,
+     "h": 44,
+     "to": "places-tab-01-list",
+     "label": "Close country"
+    },
+    {
+     "x": 62,
+     "y": 671,
+     "w": 196,
+     "h": 44,
+     "to": "pull-a-pin-07-add-date",
+     "label": "Sydney, add date"
+    },
+    {
+     "x": 62,
+     "y": 715,
+     "w": 196,
+     "h": 44,
+     "to": "map-tab-03-add",
+     "label": "Add a city"
+    }
+   ]
+  },
+  {
+   "id": "places-tab-07-search",
+   "file": "places-tab/07-search.png",
+   "label": "Search results",
+   "tabbar": false,
+   "plus": false,
+   "hot": [
+    {
+     "x": 289,
+     "y": 56,
+     "w": 97,
+     "h": 47,
+     "to": "places-tab-01-list",
+     "label": "Cancel"
+    },
+    {
+     "x": 30,
+     "y": 229,
+     "w": 356,
+     "h": 46,
+     "to": "places-tab-05-country-open",
+     "label": "Bath, United Kingdom"
+    },
+    {
+     "x": 30,
+     "y": 323,
+     "w": 356,
+     "h": 46,
+     "to": "places-tab-02-canada",
+     "label": "Banff, Canada"
+    },
+    {
+     "x": 30,
+     "y": 512,
+     "w": 356,
+     "h": 48,
+     "to": "map-tab-03-add",
+     "label": "Add a new place"
+    }
+   ]
+  },
+  {
+   "id": "places-tab-11-no-date-yet",
+   "file": "places-tab/11-no-date-yet.png",
+   "label": "First week",
+   "tabbar": true,
+   "plus": true,
+   "hot": [
+    {
+     "x": 16,
+     "y": 454,
+     "w": 370,
+     "h": 88,
+     "to": "first-launch-09-country-with-no-cities",
+     "label": "Bahamas"
+    }
+   ]
+  },
+  {
+   "id": "places-tab-12-one-country",
+   "file": "places-tab/12-one-country.png",
+   "label": "One country",
+   "tabbar": true,
+   "plus": true,
+   "hot": [
+    {
+     "x": 24,
+     "y": 568,
+     "w": 354,
+     "h": 46,
+     "to": "map-tab-03-add",
+     "label": "Add a city"
+    },
+    {
+     "x": 328,
+     "y": 466,
+     "w": 48,
+     "h": 48,
+     "to": "map-tab-07-zoom-country",
+     "label": "Show on map"
+    },
+    {
+     "x": 16,
+     "y": 628,
+     "w": 370,
+     "h": 88,
+     "to": "map-tab-03-add",
+     "label": "Where else?"
+    }
+   ]
+  }
+ ]
+}

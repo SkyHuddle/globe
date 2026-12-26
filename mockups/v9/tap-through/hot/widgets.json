@@ -1,0 +1,80 @@
+{
+  "folder": "widgets",
+  "title": "Widgets",
+  "screens": [
+    {
+      "id": "widgets-01-home-screen",
+      "file": "widgets/01-home-screen.png",
+      "label": "Home Screen",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 29,
+          "y": 78,
+          "w": 162,
+          "h": 162,
+          "to": "map-tab-01-home",
+          "label": "Countries widget"
+        },
+        {
+          "x": 211,
+          "y": 78,
+          "w": 162,
+          "h": 162,
+          "to": "map-tab-01-home",
+          "label": "Sticker widget"
+        },
+        {
+          "x": 29,
+          "y": 260,
+          "w": 344,
+          "h": 162,
+          "to": "map-tab-01-home",
+          "label": "Globe widget"
+        },
+        {
+          "x": 29,
+          "y": 441,
+          "w": 62,
+          "h": 62,
+          "to": "map-tab-01-home",
+          "label": "App icon"
+        }
+      ]
+    },
+    {
+      "id": "widgets-02-lock-screen",
+      "file": "widgets/02-lock-screen.png",
+      "label": "Lock Screen",
+      "tabbar": false,
+      "plus": false,
+      "hot": [
+        {
+          "x": 77,
+          "y": 234,
+          "w": 72,
+          "h": 72,
+          "to": "map-tab-01-home",
+          "label": "Round widget"
+        },
+        {
+          "x": 165,
+          "y": 234,
+          "w": 160,
+          "h": 72,
+          "to": "map-tab-01-home",
+          "label": "Wide widget"
+        }
+      ]
+    },
+    {
+      "id": "widgets-03-widget-sheet",
+      "file": "widgets/03-widget-sheet.png",
+      "label": "Every widget",
+      "kind": "picture",
+      "w": 3040,
+      "h": 2104
+    }
+  ]
+}
