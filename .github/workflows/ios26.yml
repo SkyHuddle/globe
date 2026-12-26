@@ -34,6 +34,14 @@ jobs:
           xcodebuild -quiet -project app/GlobeProof.xcodeproj -scheme GlobeProof \
             -configuration Release -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO build
+      - name: Test journal recovery, arrival, gesture math, route endpoints and sticker layout
+        run: |
+          xcrun swiftc -parse-as-library -swift-version 6 -default-isolation MainActor \
+            -target arm64-apple-macos26.0 app/Tools/InteractionChecks.swift \
+            app/Globe/Trips.swift app/Globe/ArrivalDirector.swift app/Globe/Memories/VisitPhotoStore.swift app/Globe/World/OrbitCamera.swift \
+            app/Globe/Memories/FlightPath.swift app/Globe/Sticker/PassportLayout.swift \
+            -o "$RUNNER_TEMP/InteractionChecks"
+          "$RUNNER_TEMP/InteractionChecks"
       - name: Exercise the first visit and sample itinerary on iOS 26
         timeout-minutes: 22
         run: app/Tools/smoke.sh DerivedData/Build/Products/Release-iphonesimulator/GlobeProof.app
