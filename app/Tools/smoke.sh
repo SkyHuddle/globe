@@ -42,6 +42,14 @@ for tab in passport places night map cover placed peel orbit; do
     esac
     if [[ -n "$recorder" ]] && kill -0 "$recorder" 2>/dev/null; then
         kill -INT "$recorder" || true
+        # Allow time to flush the movie without stalling the smoke tests.
+        for _ in {1..15}; do
+            kill -0 "$recorder" 2>/dev/null || break
+            sleep 1
+        done
+        if kill -0 "$recorder" 2>/dev/null; then
+            kill -TERM "$recorder" || true
+        fi
         wait "$recorder" || echo "Simulator video capture unavailable"
     fi
     xcrun simctl io "$device" screenshot "launch/$tab.png"

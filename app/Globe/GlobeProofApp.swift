@@ -43,26 +43,29 @@ private struct PrototypeTabs: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TabView(selection: $page) {
-            Tab("Map", systemImage: Page.map.icon, value: .map) {
-                GlobeView(site: $site, placed: placed,
-                          openPassport: { page = .passport },
-                          openMemories: { memory = $0 })
-                    .toolbar(.hidden, for: .tabBar)
+        // The native tab host can consume an outer bottom safe-area inset.
+        // Reserve the bar's actual measured height in the parent layout.
+        VStack(spacing: 8) {
+            TabView(selection: $page) {
+                Tab("Map", systemImage: Page.map.icon, value: .map) {
+                    GlobeView(site: $site, placed: placed,
+                              openPassport: { page = .passport },
+                              openMemories: { memory = $0 })
+                        .toolbar(.hidden, for: .tabBar)
+                }
+                Tab("Places", systemImage: Page.places.icon, value: .places) {
+                    TripList(show: show, replay: { memory = $0 })
+                        .toolbar(.hidden, for: .tabBar)
+                }
+                Tab("Passport", systemImage: Page.passport.icon, value: .passport) {
+                    StickerView(placed: $placed)
+                        .toolbar(.hidden, for: .tabBar)
+                }
             }
-            Tab("Places", systemImage: Page.places.icon, value: .places) {
-                TripList(show: show, replay: { memory = $0 })
-                    .toolbar(.hidden, for: .tabBar)
-            }
-            Tab("Passport", systemImage: Page.passport.icon, value: .passport) {
-                StickerView(placed: $placed)
-                    .toolbar(.hidden, for: .tabBar)
-            }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 8) {
             TravelBar(page: $page, placed: placed, transitions: transitions) { adding = true }
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .background(Color(hex: 0x070E1E).ignoresSafeArea())
+        .background(Color(hex: page == .passport ? 0x0B1732 : 0x070E1E).ignoresSafeArea())
         .tint(.white)
         .sheet(isPresented: $adding) {
             let form = AddSamplePlace { suggestion in
