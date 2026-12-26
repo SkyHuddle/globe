@@ -72,12 +72,16 @@ final class GlobeScene {
     private(set) var regionCount = 0
     private(set) var stateCount = 0
     private(set) var pinCount = 0
+    private var pinInstances: LowLevelInstanceData?
+    private var pinDirections = [SIMD3<Float>]()
     private var previousFOV: Float = 0
 
     func point(at latitude: CGFloat, longitude: CGFloat, zoom: CGFloat, size: CGSize) {
         let pitch = simd_quatf(angle: Float(latitude) * .pi / 180, axis: [1, 0, 0])
         let yaw = simd_quatf(angle: -Float(longitude) * .pi / 180, axis: [0, 1, 0])
-        earth.orientation = pitch * yaw
+        let rotation = pitch * yaw
+        earth.orientation = rotation
+        updatePins(rotation: rotation, zoom: Float(zoom))
 
         // A camera 12 radii away gives a nearly orthographic view. Zoom by
         // changing the lens so the back of the globe stays behind the horizon.
@@ -154,18 +158,32 @@ final class GlobeScene {
         pinCount = pins.count
     }
 
-    private func installPins(_ pins: [GlobePin]) throws {
-        let data = try LowLevelInstanceData(instanceCount: pins.count)
-        data.withMutableTransforms { transforms in
-            for (i, pin) in pins.enumerated() {
-                let n = direction(longitude: pin.longitude, latitude: pin.latitude)
-                transforms[i] = Transform(scale: .one, rotation: simd_quatf(from: [0, 1, 0], to: n),
-                                          translation: n * 1.001).matrix
+    private func updatePins(rotation: simd_quatf, zoom: Float) {
+        // The horizon for this camera is at z = 1/12. Taper the silhouettes
+        // before that point so far-side pins never stick out past the rim.
+        let scale = min(1, 2.5 / zoom)
+        let facing = rotation.inverse
+        pinInstances?.withMutableTransforms { transforms in
+            for (index, normal) in pinDirections.enumerated() {
+                let position = rotation.act(normal)
+                let visibility = min(1, max(0, (position.z - 1 / 12) * 5))
+                let size = max(0.0001, scale * visibility)
+                // Lift the head toward the camera so it clears the terrain
+                // even south of the equator. Keep the tip on the sample point.
+                let tilt = simd_quatf(angle: max(0, -position.y) * 1.5, axis: [1, 0, 0])
+                transforms[index] = Transform(scale: .init(repeating: size),
+                                              rotation: facing * tilt,
+                                              translation: normal * 1.002).matrix
             }
         }
+    }
 
-        // One white teardrop, instanced once per sample coordinate. Its tip is at
-        // the local origin and its crown points away from the surface.
+    private func installPins(_ pins: [GlobePin]) throws {
+        let data = try LowLevelInstanceData(instanceCount: pins.count)
+        pinDirections = pins.map { direction(longitude: $0.longitude, latitude: $0.latitude) }
+        pinInstances = data
+
+        // One white teardrop, instanced once per sample coordinate.
         var vertices = [SIMD3<Float>]()
         var faces = [UInt32]()
         let rings: [(Float, Float)] = [(0, 0), (0.016, 0.026), (0.015, 0.036),
